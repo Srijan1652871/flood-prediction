@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Awareness & Education | IoT + Image Flood System (India)</title>
+  <meta name="description"
+    content="Awareness & Education page for IoT and Image Processing Based Flood Prediction and Monitoring System for India." />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <style>
+    /* ==========================================================================
+         Theme Tokens
+         ========================================================================== */
+    :root {
+      /* Brand blues */
+      --brand: #1e40af;
+      /* primary brand blue */
+      --brand-600: #1e3a8a;
+      /* darker hover */
+      --brand-50: #eef2ff;
+      /* light tint background */
+
+      /* Accent blue (secondary/action) */
+      --accent: #0ea5e9;
+      /* cyan/sky accent */
+      --accent-600: #0284c7;
+
+      /* Neutrals */
+      --bg: #f8fafc;
+      /* app background */
+      --panel: #ffffff;
+      /* surfaces/cards */
+      --fg: #0f172a;
+      /* primary text */
+      --muted: #64748b;
+      /* secondary text */
+      --border: #e2e8f0;
+      /* borders/dividers */
+
+      /* Effects */
+      --ring: color-mix(in oklab, var(--brand) 35%, #ffffff);
+      --shadow-sm: 0 1px 2px rgba(2, 6, 23, .05);
+      --shadow-lg: 0 6px 16px rgba(2, 6, 23, .06);
+
+      /* Radii */
+      --radius: 12px;
+
+      /* Compatibility for inline var() usage in navbar */
+      --brand-primary: var(--brand);
+    }
+
+    /* ==========================================================================
+         Base
+         ========================================================================== */
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    img {
+      max-width: 100%;
+      display: block
+    }
+
+    /* Containers */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    /* ==========================================================================
+         Header / Primary Nav
+         ========================================================================== */
+    header {
+      background: #ffffffcc;
+      backdrop-filter: saturate(180%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: .75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 700;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: var(--fg);
+      font-weight: 600;
+      padding: .5rem .6rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .menu a:hover {
+      background: color-mix(in srgb, var(--brand) 10%, #ffffff 90%);
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+         Buttons (custom + Bootstrap overrides)
+         ========================================================================== */
+    /* Generic button polish (affects Bootstrap .btn too) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      font-weight: 600;
+      letter-spacing: .2px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    /* Primary */
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-600);
+      border-color: var(--brand-600);
+    }
+
+    /* Outline primary */
+    .btn-outline-primary {
+      color: var(--brand);
+      border-color: color-mix(in srgb, var(--brand) 50%, var(--border) 50%);
+      background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+      color: #fff;
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    /* Secondary outline (neutral) */
+    .btn-outline-secondary {
+      color: var(--fg);
+      border-color: var(--border);
+      background: #fff;
+    }
+
+    .btn-outline-secondary:hover {
+      background: color-mix(in srgb, var(--brand) 6%, #ffffff 94%);
+      border-color: color-mix(in srgb, var(--brand) 35%, var(--border) 65%);
+      color: var(--fg);
+    }
+
+    /* Danger (keep red semantics for emergency) */
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-outline-danger {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-outline-danger:hover {
+      color: #fff;
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Small buttons inherit polish */
+    .btn-sm {
+      border-radius: 999px
+    }
+
+    /* ==========================================================================
+         Hero Header (secondary header block below navbar)
+         ========================================================================== */
+    .display-6.text-primary {
+      color: var(--brand) !important
+    }
+
+    header.py-5.bg-white.border-bottom .icon-wrap {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: var(--brand);
+      background: var(--brand-50);
+      border: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+         Cards, Panels, Lists
+         ========================================================================== */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card.h-100.shadow-sm {
+      box-shadow: var(--shadow-lg)
+    }
+
+    .list-group .list-group-item {
+      border-color: var(--border);
+    }
+
+    .section-title {
+      color: var(--fg);
+      letter-spacing: -0.01em;
+    }
+
+    .tip-list {
+      margin: 0;
+      padding-left: 1rem;
+    }
+
+    .tip-list li {
+      margin-bottom: .4rem;
+    }
+
+    .tip-list li::marker {
+      color: var(--brand);
+    }
+
+    /* Do’s & Don’ts badges and icons */
+    .badge {
+      border-radius: 999px;
+      padding: .35rem .6rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-do {
+      color: #065f46;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .badge-dont {
+      color: #7f1d1d;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    .icon-wrap {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: var(--brand);
+      background: var(--brand-50);
+      border: 1px solid var(--border);
+    }
+
+    .icon-do {
+      color: #059669;
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .icon-dont {
+      color: #dc2626;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    /* Panels (right column blocks) */
+    .border.rounded-3.h-100.bg-white {
+      border-color: var(--border) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Toast */
+    .toast.text-bg-dark {
+      background: #0b1220 !important;
+    }
+
+    /* ==========================================================================
+         Utility Surfaces & Sections
+         ========================================================================== */
+    .bg-white {
+      background: #fff !important
+    }
+
+    .border {
+      border-color: var(--border) !important
+    }
+
+    .border-top {
+      border-top-color: var(--border) !important
+    }
+
+    .border-bottom {
+      border-bottom-color: var(--border) !important
+    }
+
+    /* Emphasize subtle section backgrounds with brand tint */
+
+
+    /* Footer */
+    footer.bg-white {
+      background: #fff;
+    }
+
+    .footer-credits .badge.bg-light.text-dark {
+      background: color-mix(in srgb, var(--brand) 6%, #f8fafc 94%) !important;
+      border: 1px solid var(--border);
+    }
+
+    /* Scroll-to-top button (inherits .btn-primary polish) */
+    #scrollTopBtn {
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ==========================================================================
+         Focus & Accessibility
+         ========================================================================== */
+    a:focus-visible,
+    button:focus-visible,
+    [role="button"]:focus-visible,
+    .form-control:focus {
+      outline: none !important;
+      box-shadow: 0 0 0 3px var(--ring) !important;
+      border-color: color-mix(in srgb, var(--brand) 55%, var(--border) 45%) !important;
+    }
+
+    /* ==========================================================================
+         Responsive Enhancements
+         ========================================================================== */
+    @media (min-width: 640px) {
+      /* keep Bootstrap grid; no extra rules needed here */
+    }
+
+    @media (min-width: 960px) {
+      /* keep Bootstrap grid; no extra rules needed here */
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>India Flood Monitor</span>
+      </div>
+
+      <nav class="menu" aria-label="Primary navigation tabs">
+        <a href="analytics.html">Analytics</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="awareness-education.html">Awareness</a>
+        <a href="satellite-drone-imagery.html">Imagery</a>
+        <a href="data-sources.html">Data Sources</a>
+        <a href="historical.html">Historical</a>
+        <a href="community-reports.html">Community</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="auth.html">Login</a>
+        <a href="index.html">Home</a>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <header style="background-color: #f5f5f5; padding: 10px 0;">
+    <div class="container nav" role="navigation" aria-label="Primary"
+      style="display: flex; justify-content: center; align-items: center; height: 80px;">
+      <div class="brand" style="text-align: center;">
+        <span style="font-size: 24px; font-weight: bold; color: #333;">
+          Awareness & Education
+        </span>
+      </div>
+    </div>
+  </header>
+
+
+  <a class="visually-hidden-focusable" href="#main">Skip to content</a>
+
+
+
+  <header class="py-5 bg-white border-bottom">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <h1 class="display-6 fw-bold text-primary text-wrap">Awareness & Education</h1>
+          <p class="lead mb-3">
+            Practical tips and verified resources to prepare for, respond to, and recover from floods in India.
+          </p>
+          <p class="mb-0 text-muted">
+            Learn what to do <strong>before</strong>, <strong>during</strong>, and <strong>after</strong> floods. Save
+            key helplines. Share these resources with your family and community.
+          </p>
+        </div>
+        <div class="col-lg-5">
+          <div class="p-4 rounded-3 border h-100">
+            <div class="d-flex align-items-center gap-3">
+              <div class="icon-wrap" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Info">
+                  <path d="M11 17h2V11h-2zm0-6h2V7h-2z" />
+                  <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2z" />
+                </svg>
+              </div>
+              <div>
+                <p class="mb-1 fw-semibold">In an emergency, call</p>
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="tel:112" class="btn btn-sm btn-danger">112 (Emergency)</a>
+                  <a href="tel:1078" class="btn btn-sm btn-outline-danger">1078 (Disaster)</a>
+                  <button class="btn btn-sm btn-outline-secondary" data-copy="112">Copy 112</button>
+                  <button class="btn btn-sm btn-outline-secondary" data-copy="1078">Copy 1078</button>
+                </div>
+                <small class="text-muted d-block mt-2">Tip: Save these numbers on your phone and share with
+                  family.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section id="safety" class="py-5">
+      <div class="container">
+        <h2 class="section-title h3 fw-bold mb-4">Flood Safety Tips</h2>
+        <div class="row g-4">
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img"
+                      aria-label="Checklist">
+                      <path d="M21 7H3V5h18zm0 4H3v2h18zm0 6H3v2h18z" />
+                    </svg>
+                  </span>
+                  <h3 class="h5 mb-0">Before Flood</h3>
+                </div>
+                <ul class="tip-list ps-3">
+                  <li>Know your local flood risk and evacuation routes.</li>
+                  <li>Prepare an emergency kit (water, food, meds, torch, power bank, documents).</li>
+                  <li>Store important documents in waterproof bags.</li>
+                  <li>Install alerts; follow IMD/NDMA advisories.</li>
+                  <li>Elevate critical appliances above expected water levels.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Alert">
+                      <path d="M1 21h22L12 2 1 21zm12-3h-2v2h2zm0-6h-2v4h2z" />
+                    </svg>
+                  </span>
+                  <h3 class="h5 mb-0">During Flood</h3>
+                </div>
+                <ul class="tip-list ps-3">
+                  <li>Move to higher ground immediately; avoid walking/driving through floodwaters.</li>
+                  <li>Turn off electricity and gas if advised to do so.</li>
+                  <li>Keep your phone charged; conserve battery and use SMS if networks are busy.</li>
+                  <li>Listen to official updates (IMD, CWC, NDMA).</li>
+                  <li>Assist children, elderly, and persons with disabilities first.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Home">
+                      <path d="M12 3l9 8h-3v9H6v-9H3z" />
+                    </svg>
+                  </span>
+                  <h3 class="h5 mb-0">After Flood</h3>
+                </div>
+                <ul class="tip-list ps-3">
+                  <li>Return home only when authorities say it is safe.</li>
+                  <li>Avoid contact with standing water; wear boots and gloves.</li>
+                  <li>Do not switch on power until wiring is inspected.</li>
+                  <li>Disinfect drinking water; boil water if quality is uncertain.</li>
+                  <li>Document damages for insurance/relief claims.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title h3 fw-bold mb-4">Key Do’s & Don’ts</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card h-100 border-success-subtle">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="icon-wrap icon-do" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Do">
+                        <path d="M9 16.17l-3.5-3.5L4 14.17l5 5 11-11-1.5-1.5z" />
+                      </svg>
+                    </span>
+                    <h3 class="h5 mb-0">Do’s</h3>
+                  </div>
+                  <span class="badge badge-do">Important</span>
+                </div>
+                <ul class="mb-0 ps-3">
+                  <li>Keep emergency numbers accessible and charged.</li>
+                  <li>Follow official warnings and evacuation orders.</li>
+                  <li>Use safe drinking water and hygienic food.</li>
+                  <li>Help neighbors and share verified information.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 border-danger-subtle">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="icon-wrap icon-dont" aria-hidden="true">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Don't">
+                        <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm5 11H7v-2h10z" />
+                      </svg>
+                    </span>
+                    <h3 class="h5 mb-0">Don’ts</h3>
+                  </div>
+                  <span class="badge badge-dont">Avoid</span>
+                </div>
+                <ul class="mb-0 ps-3">
+                  <li>Do not drive or walk through moving water.</li>
+                  <li>Do not touch electrical equipment if wet or standing in water.</li>
+                  <li>Avoid spreading unverified rumors or misinformation.</li>
+                  <li>Do not consume food/water exposed to floodwater.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="text-muted small mt-3">Use these cards as quick-reference infographics for community awareness
+          sessions.</p>
+      </div>
+    </section>
+
+
+    <section id="contacts" class="py-5">
+      <div class="container">
+        <h2 class="section-title h3 fw-bold mb-4">Emergency Contacts (India)</h2>
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <ul class="list-group contact-list">
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">NDMA (National Disaster Management Authority)</div>
+                  <div class="small text-muted">Helpline: 1078 • Website: <a href="https://ndma.gov.in" target="_blank"
+                      rel="noopener">ndma.gov.in</a></div>
+                </div>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-primary" href="tel:1078" aria-label="Call NDMA 1078">Call 1078</a>
+                  <button class="btn btn-sm btn-outline-secondary" data-copy="1078">Copy</button>
+                </div>
+              </li>
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">SDRF (State Disaster Response Force)</div>
+                  <div class="small text-muted">Check your state’s SDRF helpline list</div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="https://ndrf.gov.in" target="_blank" rel="noopener"
+                  aria-label="Open NDRF portal">NDRF Portal</a>
+              </li>
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">Emergency Response Services</div>
+                  <div class="small text-muted">112 (All-in-one) | 100 (Police) | 101 (Fire) | 108 (Medical)</div>
+                </div>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-danger" href="tel:112" aria-label="Call 112">112</a>
+                  <button class="btn btn-sm btn-outline-secondary" data-copy="112">Copy</button>
+                </div>
+              </li>
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">IMD (Indian Meteorological Department)</div>
+                  <div class="small text-muted">Weather warnings and forecasts • <a href="https://mausam.imd.gov.in"
+                      target="_blank" rel="noopener">mausam.imd.gov.in</a></div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="https://mausam.imd.gov.in" target="_blank"
+                  rel="noopener">Open</a>
+              </li>
+              <li class="list-group-item d-flex align-items-center justify-content-between">
+                <div>
+                  <div class="fw-semibold">CWC (Central Water Commission)</div>
+                  <div class="small text-muted">River flood monitoring • <a href="https://floods.cwc.gov.in"
+                      target="_blank" rel="noopener">floods.cwc.gov.in</a></div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="https://floods.cwc.gov.in" target="_blank"
+                  rel="noopener">Open</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-5">
+            <div class="p-4 border rounded-3 h-100 bg-white">
+              <h3 class="h6 fw-bold mb-3">Quick Save</h3>
+              <p class="small text-muted">Click a button to copy the number. Save in your phone contacts now.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary btn-sm" data-copy="1078">NDMA 1078</button>
+                <button class="btn btn-outline-secondary btn-sm" data-copy="112">Emergency 112</button>
+                <button class="btn btn-outline-secondary btn-sm" data-copy="100">Police 100</button>
+                <button class="btn btn-outline-secondary btn-sm" data-copy="101">Fire 101</button>
+                <button class="btn btn-outline-secondary btn-sm" data-copy="108">Medical 108</button>
+              </div>
+              <div id="copyToast" class="toast align-items-center text-bg-dark border-0 mt-3" role="status"
+                aria-live="polite" aria-atomic="true">
+                <div class="d-flex">
+                  <div class="toast-body small">Number copied!</div>
+                  <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+                </div>
+              </div>
+              <hr class="my-4" />
+              <p class="small mb-1">Share this page with your family and neighbors.</p>
+              <a class="btn btn-sm btn-primary" href="#safety">View Safety Tips</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guides" class="py-5 bg-white">
+      <div class="container">
+        <h2 class="section-title h3 fw-bold mb-4">Flood Safety Guides</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="PDF">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16l4-4h10a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                  </span>
+                  <h3 class="h5 mb-0">Flood Safety Guide (English)</h3>
+                </div>
+                <p class="text-muted small">Comprehensive tips, checklists, and contacts to prepare for floods.</p>
+                <div class="mt-auto">
+                  <a class="btn btn-primary" href="/docs/flood-safety-guide-en.pdf" download>Download PDF</a>
+                  <small class="text-muted d-block mt-2">Replace the link with your actual document path.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <span class="icon-wrap" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="PDF">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16l4-4h10a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                  </span>
+                  <h3 class="h5 mb-0">बाढ़ सुरक्षा मार्गदर्शिका (हिंदी)</h3>
+                </div>
+                <p class="text-muted small">बाढ़ से पहले, दौरान, और बाद में अपनाए जाने वाले सुरक्षित कदम।</p>
+                <div class="mt-auto">
+                  <a class="btn btn-primary" href="/docs/flood-safety-guide-hi.pdf" download>पीडीएफ डाउनलोड करें</a>
+                  <small class="text-muted d-block mt-2">अपने दस्तावेज़ के वास्तविक पथ से लिंक बदलें।</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="small text-muted mt-3">Tip: Print and place the guide on your fridge or community notice board.</p>
+      </div>
+    </section>
+
+    <section id="videos" class="py-5">
+      <div class="container">
+        <h2 class="section-title h3 fw-bold mb-4">Awareness Videos</h2>
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="ratio ratio-16x9">
+              Replace VIDEO_ID with your actual video
+              <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID_1" title="Flood Preparedness Basics"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Short animation: How to prepare your home and family for floods.</p>
+          </div>
+          <div class="col-md-6">
+            <div class="ratio ratio-16x9">
+              Replace VIDEO_ID with your actual video
+              <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID_2" title="During Flood Safety Tips"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Essential dos and don’ts to stay safe during flooding.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 border-top bg-white">
+    <div class="container">
+      <div class="row align-items-center g-3">
+        <div class="col-md">
+          <p class="mb-0 small">
+            Project: <strong>IoT and Image Processing Based Flood Prediction and Monitoring System for India</strong>
+          </p>
+          <p class="mb-0 small text-muted">For educational awareness. Always follow official advisories from
+            NDMA/IMD/CWC and your state authorities.</p>
+        </div>
+        <div class="col-md-auto footer-credits d-flex align-items-center gap-3">
+          <span class="small text-muted">Credits:</span>
+
+          <span class="badge bg-light text-dark">NDMA</span>
+          <span class="badge bg-light text-dark">IMD</span>
+          <span class="badge bg-light text-dark">CWC</span>
+          <span class="badge bg-light text-dark">NDRF</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button id="scrollTopBtn" type="button" class="btn btn-primary position-fixed"
+    style="right: 1rem; bottom: 1rem; display:none;" aria-label="Scroll to top">
+    ↑
+  </button>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+  <script>
+    // Copy helper for contact numbers
+    (function () {
+      const toastEl = document.getElementById('copyToast');
+      let toast;
+      if (toastEl) toast = new bootstrap.Toast(toastEl, { delay: 1500 });
+
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy]');
+        if (!btn) return;
+        const val = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(val);
+          if (toast) toast.show();
+        } catch (err) {
+          alert('Copy failed. Number: ' + val);
+        }
+      });
+    })();
+
+    // Scroll-to-top visibility and behavior
+    (function () {
+      const btn = document.getElementById('scrollTopBtn');
+      const toggle = () => {
+        if (window.scrollY > 300) btn.style.display = 'inline-block';
+        else btn.style.display = 'none';
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      toggle();
+      btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    })();
+  </script>
+</body>
+
+</html>

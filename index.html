@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IoT and Image Processing Based Flood Prediction and Monitoring System for India</title>
+    <meta name="description" content="Smart Flood Prediction and Monitoring for India using IoT sensors, AI models, and satellite imagery." />
+
+    <style>
+      /* Refreshed, organized, and unified a bluish theme; removed greens/harsh hexes, simplified backgrounds, improved focus states */
+      :root{
+        /* Core palette (max 5 colors) */
+        --brand:#1e3a8a;        /* primary blue */
+        --accent:#0ea5e9;       /* sky blue accent */
+        --bg:#f7fbff;           /* soft blue background */
+        --panel:#ffffff;        /* surfaces */
+        --fg:#0b1220;           /* deep blue-ish foreground */
+
+        /* Derived tokens (no new colors; alpha from brand/accent/fg) */
+        --muted: rgba(11,18,32,.72);
+        --border: rgba(30,58,138,.15);
+        --ring: rgba(14,165,233,.35);
+        --shadow: 0 8px 24px rgba(30,58,138,.08);
+
+        --radius:12px;
+      }
+
+      /* =========================
+         Base
+      ==========================*/
+      *{ box-sizing:border-box }
+      html,body{ height:100% }
+      body{
+        margin:0;
+        font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+        line-height:1.6;
+        color:var(--fg);
+        background:var(--bg);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      img{ max-width:100%; display:block }
+      a{
+        color:var(--brand);
+        text-decoration:none;
+        transition: color .2s ease;
+      }
+      a:hover{ text-decoration:underline }
+      a:focus-visible{
+        outline:3px solid var(--ring);
+        outline-offset:2px;
+        border-radius:8px;
+        text-decoration:none;
+      }
+
+      /* =========================
+         Layout
+      ==========================*/
+      .container{
+        width:100%;
+        max-width:1200px;
+        margin-inline:auto;
+        padding-inline:1rem;
+      }
+      header{
+        background: rgba(255,255,255,.85);
+        backdrop-filter: saturate(180%) blur(6px);
+        border-bottom:1px solid var(--border);
+        position:sticky; top:0; z-index:20;
+      }
+      .nav{
+        display:flex; align-items:center; justify-content:space-between;
+        padding-block:0.75rem;
+        gap:1rem;
+      }
+      .brand{
+        display:flex; align-items:center; gap:0.5rem;
+        font-weight:700; color:var(--brand);
+        white-space:nowrap;
+      }
+      .brand-mark{
+        width:28px; height:28px; border-radius:50%;
+        background: var(--brand);
+        display:inline-block;
+        box-shadow: 0 2px 10px rgba(30,58,138,.25);
+      }
+
+      /* Buttons */
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center;
+        padding:0.75rem 1rem;
+        background:var(--brand); color:white;
+        border-radius:999px; border:1px solid transparent;
+        font-weight:700; letter-spacing:0.2px;
+        transition: transform .05s ease, box-shadow .2s ease, filter .2s ease;
+        box-shadow: 0 6px 18px rgba(30,58,138,.15);
+      }
+      .btn:hover{ filter: brightness(.95); text-decoration:none }
+      .btn:active{ transform: translateY(1px) }
+      .btn:focus-visible{
+        outline:3px solid var(--ring);
+        outline-offset:2px;
+      }
+      .btn-accent{ background: var(--accent) }
+      .btn-accent:hover{ filter: brightness(.95) }
+
+      /* Header navigation menu */
+      .menu{
+        display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+      }
+      .menu a{
+        color:var(--fg);
+        font-weight:600;
+        padding:.5rem .6rem;
+        border-radius:8px;
+        border:1px solid transparent;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+      }
+      .menu a:hover{
+        background: rgba(14,165,233,.12); /* accent tint */
+        text-decoration:none;
+      }
+      .menu a:focus-visible{
+        outline:3px solid var(--ring);
+        outline-offset:2px;
+      }
+
+      /* =========================
+         Hero
+      ==========================*/
+      .hero{
+        padding-block:3rem;
+        background: var(--bg); /* solid (no gradient per guidelines) */
+        border-bottom:1px solid var(--border);
+      }
+      .hero-grid{ display:grid; gap:1.5rem; }
+      .hero h1{
+        font-size: clamp(1.8rem, 2.5vw + 1rem, 3rem);
+        line-height:1.2;
+        margin:0 0 .75rem 0;
+        letter-spacing:-0.02em;
+      }
+      .lead{
+        color:var(--muted);
+        font-size:1.05rem;
+        max-width:65ch;
+        margin:0 0 1rem 0;
+      }
+      .hero-cta{ display:flex; gap:.75rem; flex-wrap:wrap; }
+
+      /* =========================
+         Sections / Typography
+      ==========================*/
+      .section{ padding-block:2.25rem; }
+      .section h2{
+        font-size: clamp(1.25rem, 1.2vw + 1rem, 2rem);
+        margin:0 0 .75rem 0;
+        letter-spacing:-0.01em;
+      }
+      .muted{ color:var(--muted); }
+      .small{ font-size:.9rem }
+
+      /* =========================
+         Cards & Stats
+      ==========================*/
+      /* Shared card surface */
+      .stat-card, .map-card, .how-step{
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .stats{
+        display:grid; gap:1rem;
+      }
+      .stat-card{
+        padding:1rem;
+        display:flex; flex-direction:column; gap:.35rem;
+      }
+      .stat-label{ color:var(--muted); font-size:.9rem }
+      .stat-value{
+        font-size:1.75rem; font-weight:800; letter-spacing:-0.02em;
+      }
+      .stat-trend{ font-size:.85rem }
+      .badge{
+        font-size:.75rem; font-weight:700;
+        color: var(--accent);
+        background: rgba(14,165,233,.10);
+        border:1px solid rgba(14,165,233,.30);
+        padding:.2rem .5rem; border-radius:999px;
+      }
+
+      /* =========================
+         Map Snapshot
+      ==========================*/
+      .map-card{ overflow:hidden; }
+      .map-placeholder{
+        background: rgba(14,165,233,.08); /* soft accent wash */
+        border-bottom:1px solid var(--border);
+        aspect-ratio: 16 / 9;
+        display:grid; place-items:center;
+        color:var(--fg);
+      }
+      .map-placeholder .chip{
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:999px; padding:.4rem .75rem; font-weight:700;
+        box-shadow: 0 1px 0 rgba(0,0,0,.04);
+      }
+      .map-meta{
+        padding:0.875rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+        flex-wrap:wrap;
+      }
+
+      /* =========================
+         How it Works
+      ==========================*/
+      .how{ display:grid; gap:1rem; }
+      .how-step{ padding:1rem; display:grid; gap:.35rem; }
+      .how-step h3{ margin:0; font-size:1.05rem }
+      .how-step p{ margin:0; color:var(--muted) }
+
+      /* =========================
+         Footer
+      ==========================*/
+      footer{
+        border-top:1px solid var(--border);
+        background:var(--panel);
+      }
+      .footer-grid{ display:grid; gap:1rem; }
+      .links{ display:flex; flex-wrap:wrap; gap:.75rem }
+
+      /* =========================
+         Responsive
+      ==========================*/
+      @media (min-width: 640px){
+        .stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .how{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .footer-grid{ grid-template-columns: 2fr 1fr; }
+      }
+      @media (min-width: 960px){
+        .hero-grid{ grid-template-columns: 1.2fr 1fr; align-items:center }
+        .stats{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .how{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    
+    <header>
+      <div class="container nav" role="navigation" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>India Flood Monitor</span>
+        </div>
+
+        <nav class="menu" aria-label="Primary navigation tabs">
+          <a href="analytics.html">Analytics</a>
+          <a href="alerts.html">Alerts</a>
+          <a href="awareness-education.html">Awareness</a>
+          <a href="satellite-drone-imagery.html">Imagery</a>
+          <a href="data-sources.html">Data Sources</a>
+          <a href="historical.html">Historical</a>
+          <a href="community-reports.html">Community</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="auth.html">Login</a>
+          <a href="index.html">Home</a>
+        </nav>
+
+        
+      </div>
+    </header>
+
+    <main id="main">
+       
+      <section class="hero" role="region" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div>
+            <h1 id="hero-title">Smart Flood Prediction and Monitoring for India</h1>
+            <p class="lead">
+              An integrated early-warning system combining IoT river and rainfall sensors, AI-driven forecasting,
+              and satellite imagery analysis to predict, monitor, and communicate flood risks nationwide.
+            </p>
+            <div class="hero-cta">
+              <a class="btn" href="#map" aria-label="Jump to the live map snapshot">View Live Map</a>
+              <a class="btn btn-accent" href="#how-it-works" aria-label="Learn how the system works">How It Works</a>
+            </div>
+          </div>
+          <div aria-hidden="true">
+            <div class="map-card">
+              <div class="map-placeholder" style="border-bottom: none; border-radius: var(--radius); aspect-ratio: 4 / 3;">
+                <span class="chip">Hero Illustration Placeholder</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+       
+      <section class="section" role="region" aria-labelledby="summary-title">
+        <div class="container">
+          <h2 id="summary-title">Live Flood Summary</h2>
+          <p class="muted small">Example stats for today (demo data)</p>
+
+          <div class="stats" role="list">
+            <article class="stat-card" role="listitem" aria-label="Active warnings today">
+              <div class="stat-label">Active Warnings Today</div>
+              <div class="stat-value">12</div>
+              <div class="stat-trend"><span class="badge" aria-label="stable">Stable</span> Last update 10 min ago</div>
+            </article>
+
+            <article class="stat-card" role="listitem" aria-label="Rivers above danger level">
+              <div class="stat-label">Rivers Above Danger Level</div>
+              <div class="stat-value">5</div>
+              <div class="stat-trend">Mostly in Northeast &amp; East India</div>
+            </article>
+
+            <article class="stat-card" role="listitem" aria-label="Sensors reporting">
+              <div class="stat-label">Sensors Reporting</div>
+              <div class="stat-value">1,248</div>
+              <div class="stat-trend">96% uptime in last 24 hours</div>
+            </article>
+
+            <article class="stat-card" role="listitem" aria-label="Satellite scenes processed">
+              <div class="stat-label">Satellite Scenes Processed</div>
+              <div class="stat-value">342</div>
+              <div class="stat-trend">Sentinel &amp; ISRO data sources</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+        
+      <section id="map" class="section" role="region" aria-labelledby="map-title">
+        <div class="container">
+          <div class="map-card">
+            <div class="map-placeholder" role="img" aria-label="Map snapshot placeholder of India highlighting flood-prone regions">
+              <span class="chip">Map Snapshot Placeholder</span>
+            </div>
+            <div class="map-meta">
+              <div class="small muted">Preview of national flood status. Replace this with an embedded map or a live image layer.</div>
+              <a class="btn" id="dashboard" href="#" aria-label="Open the full dashboard">Explore Dashboard</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+        
+      <section id="how-it-works" class="section" role="region" aria-labelledby="how-title">
+        <div class="container">
+          <h2 id="how-title">About the Project — How It Works</h2>
+          <p class="muted">
+            The system delivers timely flood risk insights by fusing ground truth from IoT devices with satellite
+            imagery and AI forecasting. Its modular pipeline ensures robust, scalable monitoring across India.
+          </p>
+
+          <div class="how">
+            <article class="how-step" aria-labelledby="sensors-title">
+              <h3 id="sensors-title">1) IoT Sensor Network</h3>
+              <p>River level, rainfall, and flow sensors stream data via secure gateways. Outlier detection and device
+                health checks ensure reliable inputs.</p>
+            </article>
+
+            <article class="how-step" aria-labelledby="satellite-title">
+              <h3 id="satellite-title">2) Satellite Imagery Intake</h3>
+              <p>Near-real-time scenes (e.g., Sentinel, ISRO) are preprocessed to handle cloud cover and normalize
+                lighting, ready for analysis.</p>
+            </article>
+
+            <article class="how-step" aria-labelledby="imagery-title">
+              <h3 id="imagery-title">3) Image Processing</h3>
+              <p>Water extent extraction, change detection, and floodplain mapping reveal inundation areas and evolving
+                risk patterns.</p>
+            </article>
+
+            <article class="how-step" aria-labelledby="ai-title">
+              <h3 id="ai-title">4) AI Forecasting</h3>
+              <p>Sequence models merge sensor time series with imagery features to forecast flood likelihood and severity
+                at district and river-basin scales.</p>
+            </article>
+
+            <article class="how-step" aria-labelledby="alerts-title">
+              <h3 id="alerts-title">5) Alerts &amp; Communications</h3>
+              <p>Threshold- and model-based triggers notify authorities and communities via SMS, email, and dashboards
+                with clear guidance.</p>
+            </article>
+
+            <article class="how-step" aria-labelledby="dashboard-title">
+              <h3 id="dashboard-title">6) Monitoring Dashboard</h3>
+              <p>Interactive maps, charts, and status summaries help track conditions, inspect historical trends, and
+                evaluate response actions.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer role="contentinfo" class="section">
+      <div class="container footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:.5rem">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>India Flood Monitor</span>
+          </div>
+          <p class="small muted">
+            IoT and Image Processing Based Flood Prediction and Monitoring System for India.
+          </p>
+          <p class="small muted">© <span id="year">2025</span> Your Team / Organization</p>
+        </div>
+        <div>
+          <nav aria-label="Footer links" class="links small">
+            <a href="#" aria-label="Read our privacy policy">Privacy</a>
+            <a href="#" aria-label="Read our terms of service">Terms</a>
+            <a href="#" aria-label="Visit our GitHub repository">GitHub</a>
+            <a href="about.html" aria-label="Visit our GitHub repository">About</a>
+            <a href="mailto:contact@example.com" aria-label="Contact us via email">contact@example.com</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function(){ var y=document.getElementById('year'); if(y){ y.textContent = String(new Date().getFullYear()); }})();
+    </script>
+  </body>
+</html>

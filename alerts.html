@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alerts & Notifications — IoT Flood Prediction (India)</title>
+  <meta name="description"
+    content="Alerts & Notifications for IoT and Image Processing Based Flood Prediction and Monitoring System for India." />
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <style>
+    /* ============================= */
+    /* Theme Tokens                  */
+    /* ============================= */
+    :root {
+      /* Brand blues */
+      --brand: #1e40af;
+      /* indigo-800 */
+      --brand-700: #1b3a9a;
+      --brand-600: #2347bb;
+      --brand-100: #e0e7ff;
+      /* light tint for surfaces */
+      --brand-50: #eef2ff;
+
+      /* Neutrals */
+      --bg: #f8fafc;
+      /* slate-50 */
+      --panel: #ffffff;
+      --fg: #0f172a;
+      /* slate-900 */
+      --muted: #64748b;
+      /* slate-500 */
+      --border: #e2e8f0;
+      /* slate-200 */
+
+      /* Status (kept for clarity/accessibility) */
+      --risk-high: #dc2626;
+      /* red-600 */
+      --risk-medium: #f59e0b;
+      /* amber-500 */
+      --risk-low: #16a34a;
+      /* green-600 */
+
+      /* Effects */
+      --radius: 12px;
+      --ring: rgba(30, 64, 175, 0.35);
+      --shadow-sm: 0 1px 3px rgba(2, 6, 23, 0.06), 0 1px 2px rgba(2, 6, 23, 0.04);
+      --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.08), 0 2px 8px rgba(2, 6, 23, 0.06);
+    }
+
+    /* ============================= */
+    /* Base                          */
+    /* ============================= */
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    img {
+      max-width: 100%;
+      display: block
+    }
+
+    /* Focus styles for accessibility */
+    :focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    /* ============================= */
+    /* Layout                        */
+    /* ============================= */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    header {
+      background: #ffffffcc;
+      backdrop-filter: saturate(180%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 0.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    /* Primary CTA button style (overrides Bootstrap .btn) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 0.95rem;
+      background: var(--brand);
+      color: white;
+      border-radius: 999px;
+      border: 1px solid var(--brand);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    }
+
+    .btn:hover {
+      background: var(--brand-700);
+      text-decoration: none
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn:focus-visible {
+      box-shadow: 0 0 0 0.2rem var(--ring)
+    }
+
+    /* Make Bootstrap primary align with brand */
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-700);
+      border-color: var(--brand-700);
+    }
+
+    /* Header navigation menu styles */
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: var(--fg);
+      font-weight: 600;
+      padding: .5rem .6rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .menu a:hover {
+      background: var(--brand-50);
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    /* ============================= */
+    /* Hero (not present here, kept consistent) */
+    /* ============================= */
+    .hero {
+      padding-block: 3rem;
+      background: linear-gradient(180deg, #ffffff 0%, var(--brand-50) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 2.5vw + 1rem, 3rem);
+      line-height: 1.2;
+      margin: 0 0 .75rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 65ch;
+      margin: 0 0 1rem 0;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    /* ============================= */
+    /* Sections, Cards, Stats        */
+    /* ============================= */
+    .section {
+      padding-block: 2.25rem;
+    }
+
+    .section h2 {
+      font-size: clamp(1.25rem, 1.2vw + 1rem, 2rem);
+      margin: 0 0 .75rem 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card.shadow-sm {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: .9rem
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-trend {
+      font-size: .85rem
+    }
+
+    /* Neutral badge (kept), plus green success badge where used */
+    .badge {
+      border-radius: 999px;
+    }
+
+    .badge-success,
+    .badge.text-bg-success {
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* ============================= */
+    /* Legend                        */
+    /* ============================= */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+      color: var(--muted);
+    }
+
+    .legend .item {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ============================= */
+    /* Tabs (Bootstrap overrides)    */
+    /* ============================= */
+    .nav-tabs {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tabs .nav-link {
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding-bottom: .6rem;
+      font-weight: 600;
+    }
+
+    .nav-tabs .nav-link:hover {
+      color: var(--brand);
+      background: transparent;
+    }
+
+    .nav-tabs .nav-link.active {
+      color: var(--brand);
+      font-weight: 700;
+      background: transparent;
+      border-bottom-color: var(--brand);
+    }
+
+    /* ============================= */
+    /* Inputs & Forms                */
+    /* ============================= */
+    .form-control {
+      border-radius: 10px;
+      border-color: var(--border);
+    }
+
+    .form-control:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 0.2rem var(--ring);
+    }
+
+    .input-group-text {
+      background: var(--brand-50);
+      color: var(--fg);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .search-hint {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ============================= */
+    /* Alerts List                   */
+    /* ============================= */
+    .alert-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Severity accents on card edge */
+    .severity-high {
+      border-left: 4px solid var(--risk-high);
+    }
+
+    .severity-medium {
+      border-left: 4px solid var(--risk-medium);
+    }
+
+    .severity-low {
+      border-left: 4px solid var(--risk-low);
+    }
+
+    /* Severity badges */
+    .badge-high {
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+    }
+
+    .badge-medium {
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+    }
+
+    .badge-low {
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    /* ============================= */
+    /* Map snapshot (kept consistent)*/
+    /* ============================= */
+    .map-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .map-placeholder {
+      background: linear-gradient(180deg, var(--brand-50), #f3f6fb);
+      border-bottom: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      color: #1e293b;
+    }
+
+    .map-placeholder .chip {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .4rem .75rem;
+      font-weight: 700;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+    }
+
+    .map-meta {
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    /* ============================= */
+    /* Utility & Footer              */
+    /* ============================= */
+    .how {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .how-step {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: grid;
+      gap: .35rem;
+    }
+
+    .how-step h3 {
+      margin: 0;
+      font-size: 1.05rem
+    }
+
+    .how-step p {
+      margin: 0;
+      color: var(--muted)
+    }
+
+    .sticky-side {
+      position: sticky;
+      top: 1rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .footer-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem
+    }
+
+    .small {
+      font-size: .9rem
+    }
+
+    /* ============================= */
+    /* Responsive                    */
+    /* ============================= */
+    @media (min-width: 640px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .how {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .footer-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: center
+      }
+
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .how {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>India Flood Monitor</span>
+      </div>
+
+      <nav class="menu" aria-label="Primary navigation tabs">
+        <a href="analytics.html">Analytics</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="awareness-education.html">Awareness</a>
+        <a href="satellite-drone-imagery.html">Imagery</a>
+        <a href="data-sources.html">Data Sources</a>
+        <a href="historical.html">Historical</a>
+        <a href="community-reports.html">Community</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="auth.html">Login</a>
+        <a href="index.html">Home</a>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <header style="background-color: #f5f5f5; padding: 10px 0;">
+    <div class="container nav" role="navigation" aria-label="Primary"
+      style="display: flex; justify-content: center; align-items: center; height: 80px;">
+      <div class="brand" style="text-align: center;">
+        <span style="font-size: 24px; font-weight: bold; color: #333;">
+          Alerts & Notifications
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <div class="row g-4">
+
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <h2 class="h5 mb-1">Current Flood Warnings</h2>
+                <div class="legend">
+                  <span class="item"><span class="legend-dot" style="background: var(--risk-high)"></span> High</span>
+                  <span class="item"><span class="legend-dot" style="background: var(--risk-medium)"></span>
+                    Medium</span>
+                  <span class="item"><span class="legend-dot" style="background: var(--risk-low)"></span> Low</span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="input-group">
+                  <span class="input-group-text" id="filter-label">Search</span>
+                  <input id="searchInput" type="search" class="form-control" placeholder="Filter by district or river"
+                    aria-label="Filter alerts by district or river" aria-describedby="filter-label">
+                </div>
+                <div class="search-hint mt-1">Try: "Dhemaji" or "Brahmaputra"</div>
+              </div>
+            </div>
+
+            <ul class="nav nav-tabs" id="alertsTab" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="current-tab" data-bs-toggle="tab" data-bs-target="#current"
+                  type="button" role="tab" aria-controls="current" aria-selected="true">
+                  Current Alerts <span class="badge text-bg-secondary ms-1" id="currentCount">0</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button"
+                  role="tab" aria-controls="history" aria-selected="false">
+                  Alert History <span class="badge text-bg-secondary ms-1" id="historyCount">0</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content pt-3">
+              <div class="tab-pane fade show active" id="current" role="tabpanel" aria-labelledby="current-tab"
+                tabindex="0">
+                <div id="currentAlertsContainer" class="vstack gap-3" aria-live="polite" aria-busy="false">
+
+                </div>
+                <div id="noCurrentResults" class="text-center text-muted py-4 d-none">No current alerts match your
+                  search.</div>
+              </div>
+              <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab" tabindex="0">
+                <div id="historyAlertsContainer" class="vstack gap-3" aria-live="polite" aria-busy="false">
+
+                </div>
+                <div id="noHistoryResults" class="text-center text-muted py-4 d-none">No past alerts found.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="col-lg-4">
+        <div class="sticky-side">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5 mb-3">Get Alerts</h2>
+              <form id="subscribeForm" novalidate>
+                <div class="mb-3">
+                  <label for="districtInput" class="form-label">Preferred District</label>
+                  <input type="text" id="districtInput" class="form-control" placeholder="e.g., Dhemaji">
+                </div>
+                <div class="mb-3">
+                  <label for="riverInput" class="form-label">Preferred River</label>
+                  <input type="text" id="riverInput" class="form-control" placeholder="e.g., Brahmaputra">
+                </div>
+
+                <fieldset class="mb-3">
+                  <legend class="fs-6 mb-2">Choose alert channels</legend>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="sms" id="optSms">
+                    <label class="form-check-label" for="optSms">SMS</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="email" id="optEmail">
+                    <label class="form-check-label" for="optEmail">Email</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="whatsapp" id="optWhatsApp">
+                    <label class="form-check-label" for="optWhatsApp">WhatsApp</label>
+                  </div>
+                </fieldset>
+
+                <div id="channelFields" class="mb-3">
+                  <div class="mb-2 d-none" id="emailField">
+                    <label for="emailInput" class="form-label">Email address</label>
+                    <input type="email" id="emailInput" class="form-control" placeholder="you@example.com">
+                  </div>
+                  <div class="mb-2 d-none" id="smsField">
+                    <label for="smsInput" class="form-label">Mobile number (SMS)</label>
+                    <input type="tel" id="smsInput" class="form-control" inputmode="numeric"
+                      placeholder="+91 98765 43210">
+                  </div>
+                  <div class="mb-2 d-none" id="waField">
+                    <label for="waInput" class="form-label">WhatsApp number</label>
+                    <input type="tel" id="waInput" class="form-control" inputmode="numeric"
+                      placeholder="+91 98765 43210">
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Subscribe</button>
+                <div id="subscribeFeedback" class="alert alert-success mt-3 d-none" role="alert" aria-live="polite">
+                  Subscription saved. You will receive alerts based on your preferences.
+                </div>
+                <p class="text-muted small mt-3 mb-0">By subscribing, you agree to receive flood warnings. You can
+                  unsubscribe anytime.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="py-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+      <span class="text-muted small">© 2025 Flood Prediction India</span>
+
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+  <script>
+
+    const currentAlerts = [
+      { id: 1, state: "Assam", district: "Dhemaji", river: "Brahmaputra", severity: "high", time: "2025-10-15T08:30:00Z" },
+      { id: 2, state: "Bihar", district: "Darbhanga", river: "Bagmati", severity: "medium", time: "2025-10-15T07:10:00Z" },
+      { id: 3, state: "Maharashtra", district: "Kolhapur", river: "Panchganga", severity: "low", time: "2025-10-15T05:20:00Z" },
+      { id: 4, state: "Uttar Pradesh", district: "Gorakhpur", river: "Rapti", severity: "medium", time: "2025-10-15T04:05:00Z" },
+      { id: 5, state: "West Bengal", district: "Cooch Behar", river: "Torsa", severity: "high", time: "2025-10-15T02:50:00Z" }
+    ];
+
+    const historyAlerts = [
+      { id: 10, state: "Assam", district: "Barpeta", river: "Beki", severity: "medium", time: "2025-10-12T17:10:00Z" },
+      { id: 11, state: "Odisha", district: "Kendrapara", river: "Brahmani", severity: "low", time: "2025-10-10T13:30:00Z" },
+      { id: 12, state: "Uttarakhand", district: "Rudraprayag", river: "Mandakini", severity: "high", time: "2025-10-05T06:45:00Z" }
+    ];
+
+    const els = {
+      currentContainer: document.getElementById("currentAlertsContainer"),
+      historyContainer: document.getElementById("historyAlertsContainer"),
+      currentCount: document.getElementById("currentCount"),
+      historyCount: document.getElementById("historyCount"),
+      noCurrent: document.getElementById("noCurrentResults"),
+      noHistory: document.getElementById("noHistoryResults"),
+      searchInput: document.getElementById("searchInput"),
+      subscribeForm: document.getElementById("subscribeForm"),
+      subscribeFeedback: document.getElementById("subscribeFeedback"),
+      optSms: document.getElementById("optSms"),
+      optEmail: document.getElementById("optEmail"),
+      optWhatsApp: document.getElementById("optWhatsApp"),
+      emailField: document.getElementById("emailField"),
+      smsField: document.getElementById("smsField"),
+      waField: document.getElementById("waField"),
+      emailInput: document.getElementById("emailInput"),
+      smsInput: document.getElementById("smsInput"),
+      waInput: document.getElementById("waInput"),
+    };
+
+    function timeAgo(iso) {
+      const then = new Date(iso);
+      const now = new Date();
+      const diff = Math.max(0, now - then);
+      const sec = Math.floor(diff / 1000);
+      const min = Math.floor(sec / 60);
+      const hr = Math.floor(min / 60);
+      const day = Math.floor(hr / 24);
+      if (day > 0) return day + " day" + (day === 1 ? "" : "s") + " ago";
+      if (hr > 0) return hr + " hour" + (hr === 1 ? "" : "s") + " ago";
+      if (min > 0) return min + " minute" + (min === 1 ? "" : "s") + " ago";
+      return "just now";
+    }
+
+    function severityBadgeClass(sev) {
+      if (sev === "high") return "badge-high";
+      if (sev === "medium") return "badge-medium";
+      return "badge-low";
+    }
+    function severityCardClass(sev) {
+      if (sev === "high") return "severity-high";
+      if (sev === "medium") return "severity-medium";
+      return "severity-low";
+    }
+    function titleCase(s) {
+      return s.replace(/\w\S*/g, (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+    }
+
+    function alertCardTemplate(alert) {
+      const badgeClass = severityBadgeClass(alert.severity);
+      const cardClass = severityCardClass(alert.severity);
+      return `
+          <div class="alert-card ${cardClass} p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge ${badgeClass}">${titleCase(alert.severity)} Risk</span>
+                  <strong>${alert.district}, ${alert.state}</strong>
+                </div>
+                <div class="text-muted small">
+                  River: <strong>${alert.river}</strong> • Updated ${timeAgo(alert.time)}
+                </div>
+              </div>
+              <div class="text-end">
+                <span class="badge text-bg-light">#${alert.id}</span>
+              </div>
+            </div>
+          </div>
+        `;
+    }
+
+    function renderList(data, container, emptyEl, countEl) {
+      container.innerHTML = "";
+      if (!data.length) {
+        emptyEl.classList.remove("d-none");
+      } else {
+        emptyEl.classList.add("d-none");
+      }
+      let frag = document.createDocumentFragment();
+      data.forEach((a) => {
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = alertCardTemplate(a);
+        frag.appendChild(wrapper.firstElementChild);
+      });
+      container.appendChild(frag);
+      countEl.textContent = data.length;
+    }
+
+    function applyFilter() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const matches = (a) =>
+        a.district.toLowerCase().includes(q) ||
+        a.river.toLowerCase().includes(q);
+      const filtered = q ? currentAlerts.filter(matches) : currentAlerts.slice();
+      renderList(filtered, els.currentContainer, els.noCurrent, els.currentCount);
+    }
+
+    // Subscription UI behavior
+    function syncChannelFields() {
+      els.emailField.classList.toggle("d-none", !els.optEmail.checked);
+      els.smsField.classList.toggle("d-none", !els.optSms.checked);
+      els.waField.classList.toggle("d-none", !els.optWhatsApp.checked);
+    }
+
+    function handleSubscribe(e) {
+      e.preventDefault();
+      const methods = [];
+      if (els.optSms.checked) methods.push("sms");
+      if (els.optEmail.checked) methods.push("email");
+      if (els.optWhatsApp.checked) methods.push("whatsapp");
+
+      // Basic validation
+      if (methods.length === 0) {
+        showFeedback("Please select at least one alert channel.", "danger");
+        return;
+      }
+      if (methods.includes("email") && !els.emailInput.value.trim()) {
+        showFeedback("Please provide a valid email address.", "danger");
+        return;
+      }
+      if (methods.includes("sms") && !els.smsInput.value.trim()) {
+        showFeedback("Please provide a mobile number for SMS.", "danger");
+        return;
+      }
+      if (methods.includes("whatsapp") && !els.waInput.value.trim()) {
+        showFeedback("Please provide a WhatsApp number.", "danger");
+        return;
+      }
+
+      // Simulate save
+      setTimeout(() => {
+        showFeedback("Subscription saved. You will receive alerts based on your preferences.", "success");
+        // Optionally reset only channels/inputs, not location prefs:
+        // els.subscribeForm.reset();
+      }, 400);
+    }
+
+    function showFeedback(message, type) {
+      els.subscribeFeedback.textContent = message;
+      els.subscribeFeedback.classList.remove("d-none", "alert-success", "alert-danger");
+      els.subscribeFeedback.classList.add(type === "success" ? "alert-success" : "alert-danger");
+    }
+
+    // Initial render
+    function init() {
+      renderList(currentAlerts, els.currentContainer, els.noCurrent, els.currentCount);
+      renderList(historyAlerts, els.historyContainer, els.noHistory, els.historyCount);
+
+      els.searchInput.addEventListener("input", applyFilter);
+      els.optSms.addEventListener("change", syncChannelFields);
+      els.optEmail.addEventListener("change", syncChannelFields);
+      els.optWhatsApp.addEventListener("change", syncChannelFields);
+      els.subscribeForm.addEventListener("submit", handleSubscribe);
+
+      syncChannelFields();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+
+</html>

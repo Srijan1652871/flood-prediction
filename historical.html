@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Historical Data | IoT and Image Processing Based Flood Prediction and Monitoring System for India</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    /* ============ Tokens ============ */
+    :root {
+      --brand: #1e40af;
+      /* primary blue */
+      --brand-700: #1b3a9a;
+      --accent: #0a7cc7;
+      /* secondary blue accent */
+      --bg: #f8fafc;
+      /* light background */
+      --panel: #ffffff;
+      /* surface */
+      --fg: #0f172a;
+      /* text */
+      --muted: #64748b;
+      /* secondary text */
+      --border: #e2e8f0;
+      /* borders */
+      --radius: 12px;
+      /* rounded corners */
+      --ring: 0 0 0 4px rgba(37, 99, 235, 0.35);
+      /* focus ring */
+      --shadow-sm: 0 1px 0 rgba(2, 6, 23, 0.04);
+      --shadow-md: 0 6px 20px rgba(2, 6, 23, 0.06);
+    }
+
+    /* ============ Base ============ */
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    img {
+      max-width: 100%;
+      display: block
+    }
+
+    /* Accessible focus ring */
+    :focus {
+      outline: none
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+      border-radius: 8px;
+    }
+
+    /* ============ Layout: Header & Nav ============ */
+    header {
+      background: #ffffffcc;
+      backdrop-filter: saturate(180%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 2000;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 0.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: var(--fg);
+      font-weight: 600;
+      padding: .5rem .6rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .menu a:hover {
+      background: #eef2ff;
+      text-decoration: none;
+    }
+
+    /* ============ Sticky Toolbar ============ */
+    .sticky-toolbar {
+      position: sticky;
+      top: 56px;
+      /* sits below sticky header */
+      background: #f8fbffcc;
+      backdrop-filter: saturate(160%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1500;
+    }
+
+    /* ============ Sections & Titles ============ */
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin: 0;
+      padding-left: .6rem;
+      border-left: 4px solid var(--brand);
+      color: var(--fg);
+    }
+
+    .form-help {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ============ Cards & Panels ============ */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-body {
+      padding: 1rem 1rem;
+    }
+
+    /* ============ Map & Charts ============ */
+    #map {
+      height: 420px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        repeating-linear-gradient(45deg, #f3f6fb, #f3f6fb 12px, #eef2f8 12px, #eef2f8 24px);
+
+    }
+
+    .chart-container {
+      position: relative;
+      height: 260px;
+    }
+
+    /* Improve slider label balance */
+    .slider-label {
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    /* ============ Forms ============ */
+    .form-label {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-control {
+      border-radius: 10px;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .form-control:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+
+    .form-range:focus {
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+
+    /* ============ Buttons ============ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.625rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn:focus-visible {
+      box-shadow: var(--ring)
+    }
+
+    /* Brand pill */
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+      border: 1px solid var(--brand-700);
+    }
+
+    .btn-brand:hover {
+      background: var(--brand-700);
+      color: #fff;
+    }
+
+    /* Outline secondary tuned to blue neutrals */
+    .btn-outline-secondary {
+      color: var(--brand);
+      border-color: #bfdbfe;
+      /* blue-200 */
+      background: transparent;
+    }
+
+    .btn-outline-secondary:hover {
+      background: #eff6ff;
+      /* blue-50 */
+      border-color: #93c5fd;
+      /* blue-300 */
+      color: #1e40af;
+    }
+
+    /* Optional accent button (kept blue) */
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid #0a6cb0;
+    }
+
+    .btn-accent:hover {
+      background: #0a6cb0;
+      color: #fff;
+    }
+
+    /* ============ Badges & Helpers ============ */
+    .badge {
+      font-size: .75rem;
+      font-weight: 700;
+      color: #0a7cc7;
+      background: #eaf4ff;
+      border: 1px solid #cfe3ff;
+      padding: .2rem .5rem;
+      border-radius: 999px;
+    }
+
+    /* ============ Footer ============ */
+    footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    /* Lower only the Leaflet zoom control buttons */
+    .leaflet-control-zoom {
+      z-index: 0 !important;
+    }
+
+    /* Add space below the title header */
+    header[style*="f5f5f5"] {
+      margin-bottom: 1rem;
+      /* adjust as needed, e.g. 1.5rem for more space */
+    }
+
+
+
+    /* ============ Responsive ============ */
+    @media (min-width: 640px) {
+      /* grid helpers preserved if used elsewhere */
+    }
+
+    @media (min-width: 960px) {
+      /* larger layout helpers preserved if used elsewhere */
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>India Flood Monitor</span>
+      </div>
+
+      <nav class="menu" aria-label="Primary navigation tabs">
+        <a href="analytics.html">Analytics</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="awareness-education.html">Awareness</a>
+        <a href="satellite-drone-imagery.html">Imagery</a>
+        <a href="data-sources.html">Data Sources</a>
+        <a href="historical.html">Historical</a>
+        <a href="community-reports.html">Community</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="auth.html">Login</a>
+        <a href="index.html">Home</a>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <header style="background-color: #f5f5f5; padding: 10px 0;">
+    <div class="container nav" role="navigation" aria-label="Primary"
+      style="display: flex; justify-content: center; align-items: center; height: 80px;">
+      <div class="brand" style="text-align: center;">
+        <span style="font-size: 24px; font-weight: bold; color: #333;">
+          Historical Data & Analyze Trends
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="sticky-toolbar py-2">
+    <div class="container">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-3">
+          <label for="startDate" class="form-label mb-1">Start Date</label>
+          <input id="startDate" type="date" class="form-control" />
+        </div>
+        <div class="col-12 col-md-3">
+          <label for="endDate" class="form-label mb-1">End Date</label>
+          <input id="endDate" type="date" class="form-control" />
+        </div>
+        <div class="col-12 col-md-3">
+
+          <button id="applyRange" class="btn btn-brand w-100">Apply Time Range</button>
+
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <button id="downloadCSV" class="btn btn-outline-secondary w-100">Download Data (CSV)</button>
+          <button id="downloadPNG" class="btn btn-outline-secondary w-100">Map PNG</button>
+        </div>
+        <div class="col-12">
+          <button id="downloadGeoTIFF" class="btn btn-outline-secondary w-100" disabled
+            title="GeoTIFF export typically requires server-side processing or specialized in-browser encoders.">
+            Map GeoTIFF (coming soon)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container my-4">
+    <section class="mb-4">
+      <h2 class="h5 section-title mb-3">Map: Flood Progression Over Time</h2>
+      <div class="card">
+        <div class="card-body">
+          <div id="map" role="img" aria-label="Map showing flood progression over time"></div>
+          <div class="mt-3">
+            <label for="timeSlider" class="form-label slider-label d-flex justify-content-between">
+              <span>Time Step</span>
+              <span id="timeLabel">—</span>
+            </label>
+            <input id="timeSlider" type="range" class="form-range" min="0" max="0" value="0" step="1" />
+            <div class="form-help">Drag to see inundation progression</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h5 section-title mb-3">Environmental Trends</h2>
+      <div class="row g-3">
+        <div class="col-12 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-3">Rainfall (mm)</h3>
+              <div class="chart-container">
+                <canvas id="rainChart" aria-label="Rainfall chart" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-3">River Level (m)</h3>
+              <div class="chart-container">
+                <canvas id="riverChart" aria-label="River level chart" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h6 mb-3">Inundation Area (km²)</h3>
+              <div class="chart-container">
+                <canvas id="areaChart" aria-label="Inundation area chart" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-5">
+      <h2 class="h5 section-title mb-3">Flood Frequency by District (Heatmap)</h2>
+      <div class="card">
+        <div class="card-body">
+          <p class="form-help mb-2">
+            Higher intensity colors indicate higher flood frequency for a given district over the selected months.
+          </p>
+          <div class="chart-container" style="height: 360px;">
+            <canvas id="districtHeatmap" aria-label="District frequency heatmap" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container pb-5">
+    <div class="pt-3">
+      <small>Data shown is synthetic for demonstration. Integrate with sensors, satellite imagery, and hydrological
+        datasets for production.</small>
+    </div>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+
+  <script src="https://unpkg.com/leaflet-image/leaflet-image.js"></script>
+
+
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.2/dist/chartjs-chart-matrix.umd.min.js"></script>
+
+  <script>
+    // Configuration and synthetic demo data generation
+    const INDIA_CENTER = [22.5, 80];
+    const FLOOD_CENTERS = [
+      { name: "Assam", lat: 26.2, lng: 91.7 },
+      { name: "Bihar", lat: 25.6, lng: 85.1 },
+      { name: "Odisha", lat: 20.3, lng: 85.8 },
+      { name: "Uttar Pradesh", lat: 26.8, lng: 80.9 },
+      { name: "West Bengal", lat: 22.6, lng: 88.4 },
+    ];
+
+    // UI elements
+    const startDateEl = document.getElementById('startDate');
+    const endDateEl = document.getElementById('endDate');
+    const applyRangeBtn = document.getElementById('applyRange');
+    const timeSliderEl = document.getElementById('timeSlider');
+    const timeLabelEl = document.getElementById('timeLabel');
+    const downloadCSVBtn = document.getElementById('downloadCSV');
+    const downloadPNGBtn = document.getElementById('downloadPNG');
+
+    // Charts
+    let rainChart, riverChart, areaChart, districtMatrixChart;
+
+    // Map
+    let map, heatLayer;
+
+    // State
+    let dates = [];
+    let rainfall = [];
+    let riverLevels = [];
+    let inundationArea = [];
+    let heatSeries = []; // array of heat points for each time index
+
+    // Utilities
+    function formatDate(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function daysBetween(a, b) {
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const diff = Math.round((b - a) / msPerDay);
+      return diff < 0 ? 0 : diff;
+    }
+
+    function linspace(start, end, n) {
+      const arr = [];
+      if (n <= 1) return [start];
+      const step = (end - start) / (n - 1);
+      for (let i = 0; i < n; i++) arr.push(start + i * step);
+      return arr;
+    }
+
+    function seedRandom(seed) {
+      // Simple LCG for reproducibility across updates
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        return (s = (s * 16807) % 2147483647) / 2147483647;
+      }
+    }
+
+    function generateSeries(start, end) {
+      const totalDays = daysBetween(start, end) + 1;
+      const dateList = [];
+      for (let i = 0; i < totalDays; i++) {
+        const d = new Date(start.getTime());
+        d.setDate(d.getDate() + i);
+        dateList.push(d);
+      }
+
+      // Seed with start date key for consistency
+      const rng = seedRandom(Number(start.getFullYear()) * 10000 + (start.getMonth() + 1) * 100 + start.getDate());
+
+      // Synthetic rainfall (mm): periodic + random noise
+      const rain = dateList.map((d, idx) => {
+        const seasonal = 50 * Math.max(0, Math.sin((idx / totalDays) * Math.PI * 1.2)); // pulses
+        const noise = 10 * (rng() - 0.5);
+        return Math.max(0, Math.round(seasonal + 20 + noise));
+      });
+
+      // Synthetic river levels (m): smoothed cumulative rainfall indicator
+      const cum = rain.reduce((acc, v, i) => {
+        acc.push((acc[i - 1] || 0) * 0.8 + v * 0.05);
+        return acc;
+      }, []);
+      const river = cum.map(v => Number((3 + v * 0.2 + (rng() - 0.5) * 0.2).toFixed(2)));
+
+      // Inundation area (km2): function of river and rainfall
+      const area = river.map((r, i) => Math.max(0, Math.round((r - 2.5) * 120 + rain[i] * 0.8)));
+
+      // Heat points for map (per timestep)
+      const perStepHeat = dateList.map((d, idx) => {
+        const scale = Math.min(1.8, 0.6 + (area[idx] / Math.max(1, Math.max(...area))) * 1.2);
+        // expand each center with slight jitter
+        const pts = [];
+        FLOOD_CENTERS.forEach(c => {
+          const nPts = 10;
+          for (let k = 0; k < nPts; k++) {
+            const jitterLat = (rng() - 0.5) * 0.6;
+            const jitterLng = (rng() - 0.5) * 0.6;
+            const intensity = Math.max(0.1, Math.min(1.0, scale * (0.4 + rng() * 0.6)));
+            pts.push([c.lat + jitterLat, c.lng + jitterLng, intensity]);
+          }
+        });
+        return pts;
+      });
+
+      return { dateList, rain, river, area, perStepHeat };
+    }
+
+    // Map setup
+    function initMap() {
+      map = L.map('map', {
+        center: INDIA_CENTER,
+        zoom: 5,
+        zoomControl: true,
+        attributionControl: false, // keep map clean for export
+        preferCanvas: true
+      });
+
+      // No base tile layer to allow clean PNG export without CORS issues.
+      // Initialize heat layer placeholder
+      heatLayer = L.heatLayer([], {
+        radius: 25,
+        blur: 20,
+        maxZoom: 7,
+        minOpacity: 0.3,
+        gradient: {
+          0.2: "#dbeafe", // light blue
+          0.4: "#60a5fa",
+          0.6: "#2563eb",
+          0.8: "#0a7cc7",
+          1.0: "#0b4f75"
+        }
+      }).addTo(map);
+    }
+
+    function updateMapForIndex(idx) {
+      if (!heatSeries[idx]) return;
+      heatLayer.setLatLngs(heatSeries[idx]);
+    }
+
+    // Charts setup
+    function makeLineChart(ctx, labels, data, color, yTitle) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: yTitle,
+              data,
+              borderColor: color,
+              backgroundColor: color + '33',
+              fill: true,
+              tension: 0.25,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } },
+            y: { grid: { color: 'rgba(203,213,225,0.4)' } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { mode: 'index', intersect: false }
+          }
+        }
+      });
+    }
+
+    function initCharts() {
+      const labels = dates.map(d => formatDate(d));
+      rainChart = makeLineChart(
+        document.getElementById('rainChart'),
+        labels,
+        rainfall,
+        '#0a7cc7',
+        'Rainfall (mm)'
+      );
+      riverChart = makeLineChart(
+        document.getElementById('riverChart'),
+        labels,
+        riverLevels,
+        '#10b981',
+        'River Level (m)'
+      );
+      areaChart = makeLineChart(
+        document.getElementById('areaChart'),
+        labels,
+        inundationArea,
+        '#f59e0b',
+        'Inundation (km²)'
+      );
+    }
+
+    function updateCharts() {
+      const labels = dates.map(d => formatDate(d));
+      const updates = [
+        { chart: rainChart, data: rainfall },
+        { chart: riverChart, data: riverLevels },
+        { chart: areaChart, data: inundationArea },
+      ];
+      updates.forEach(({ chart, data }) => {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = data;
+        chart.update();
+      });
+    }
+
+    // District heatmap (matrix)
+    function initDistrictHeatmap() {
+      // Example districts and months
+      const districts = ['Assam', 'Bihar', 'Odisha', 'UP', 'WB', 'Kerala', 'Gujarat', 'Maharashtra'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      // Synthetic frequency data 0..10 (higher = more frequent)
+      const rng = seedRandom(20251014);
+      const data = [];
+      for (let i = 0; i < districts.length; i++) {
+        for (let j = 0; j < months.length; j++) {
+          // Emphasize monsoon months (Jun-Sep)
+          const base = (j >= 5 && j <= 8) ? 6 : 2;
+          const value = Math.round(base + rng() * 6);
+          data.push({ x: j, y: i, v: value });
+        }
+      }
+
+      const ctx = document.getElementById('districtHeatmap').getContext('2d');
+      districtMatrixChart = new Chart(ctx, {
+        type: 'matrix',
+        data: {
+          datasets: [{
+            label: 'Flood Frequency',
+            data: data.map(d => ({ x: d.x, y: d.y, v: d.v })),
+            width: ({ chart }) => (chart.chartArea?.width || 0) / months.length - 4,
+            height: ({ chart }) => (chart.chartArea?.height || 0) / districts.length - 4,
+            backgroundColor: ctx => {
+              const v = ctx.raw.v;
+              // blue scale
+              const alpha = Math.min(1, (v / 10) * 0.85 + 0.15);
+              return `rgba(10, 124, 199, ${alpha})`;
+            },
+            borderWidth: 1,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => {
+                  const d = items[0].raw;
+                  return `${districts[d.y]} — ${months[d.x]}`;
+                },
+                label: item => `Frequency: ${item.raw.v}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              position: 'top',
+              ticks: {
+                callback: (v) => months[v] ?? '',
+                stepSize: 1
+              },
+              min: -0.5,
+              max: months.length - 0.5,
+              grid: { display: false }
+            },
+            y: {
+              type: 'linear',
+              ticks: {
+                callback: (v) => districts[v] ?? '',
+                stepSize: 1
+              },
+              reverse: true,
+              min: -0.5,
+              max: districts.length - 0.5,
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // Downloads
+    function downloadCSV() {
+      const header = ['date', 'rainfall_mm', 'river_level_m', 'inundation_km2'];
+      const rows = dates.map((d, i) => [formatDate(d), rainfall[i], riverLevels[i], inundationArea[i]]);
+      const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `historical-data-${formatDate(dates[0])}-to-${formatDate(dates[dates.length - 1])}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadMapPNG() {
+      if (!map) return;
+      leafletImage(map, function (err, canvas) {
+        if (err) {
+          alert('Map image export failed.');
+          return;
+        }
+        canvas.toBlob(function (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `flood-map-${timeLabelEl.textContent.replaceAll(' ', '_')}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+    }
+
+    // Time range and updates
+    function applyTimeRange() {
+      const startVal = startDateEl.value;
+      const endVal = endDateEl.value;
+      if (!startVal || !endVal) {
+        alert('Please select both start and end dates.');
+        return;
+      }
+      const start = new Date(startVal);
+      const end = new Date(endVal);
+      if (end < start) {
+        alert('End date must be on or after start date.');
+        return;
+      }
+
+      const { dateList, rain, river, area, perStepHeat } = generateSeries(start, end);
+      dates = dateList;
+      rainfall = rain;
+      riverLevels = river;
+      inundationArea = area;
+      heatSeries = perStepHeat;
+
+      // Update time slider
+      timeSliderEl.min = 0;
+      timeSliderEl.max = Math.max(0, dates.length - 1);
+      timeSliderEl.value = 0;
+      timeLabelEl.textContent = dates.length ? formatDate(dates[0]) : '—';
+
+      // Update map and charts
+      updateMapForIndex(0);
+      updateCharts();
+    }
+
+    function setDefaultRange() {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(end.getDate() - 13); // last 14 days
+      startDateEl.value = formatDate(start);
+      endDateEl.value = formatDate(end);
+    }
+
+    // Event wiring
+    function wireEvents() {
+      applyRangeBtn.addEventListener('click', applyTimeRange);
+      timeSliderEl.addEventListener('input', (e) => {
+        const idx = Number(e.target.value);
+        timeLabelEl.textContent = dates[idx] ? formatDate(dates[idx]) : '—';
+        updateMapForIndex(idx);
+      });
+      downloadCSVBtn.addEventListener('click', downloadCSV);
+      downloadPNGBtn.addEventListener('click', downloadMapPNG);
+    }
+
+    // Initialize all
+    (function init() {
+      initMap();
+      initCharts();
+      initDistrictHeatmap();
+      setDefaultRange();
+      wireEvents();
+      applyTimeRange(); // initial data load
+    })();
+  </script>
+</body>
+
+</html>

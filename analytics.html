@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analytics & Prediction | IoT + Image Flood Monitor India</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <style>
+    :root {
+      --brand: #1e40af;
+      /* primary brand blue (700) */
+      --brand-600: #2563eb;
+      /* action blue */
+      --brand-700: #1d4ed8;
+      /* hover/stronger blue */
+      --brand-50: #eef2ff;
+      /* subtle blue tint for hovers */
+      --bg: #f8fafc;
+      /* light app background */
+      --panel: #ffffff;
+      /* card/panel background */
+      --fg: #0f172a;
+      /* primary text */
+      --muted: #64748b;
+      /* secondary text */
+      --border: #e2e8f0;
+      /* borders/dividers */
+      --ring: rgba(37, 99, 235, 0.35);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+    }
+
+    a {
+      color: var(--brand-600);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible,
+    .form-select:focus-visible {
+      outline: 2px solid var(--brand-600);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    header {
+      background: #ffffffcc;
+      backdrop-filter: saturate(180%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 0.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    .nav a {
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1rem;
+      background: var(--brand-600);
+      color: #fff;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      letter-spacing: .2px;
+      transition: transform .05s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .btn:hover {
+      background: var(--brand-700);
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-accent {
+      background: var(--brand);
+    }
+
+    .btn-accent:hover {
+      background: var(--brand-700);
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: var(--fg);
+      font-weight: 600;
+      padding: .5rem .6rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .menu a:hover {
+      background: var(--brand-50);
+      text-decoration: none;
+    }
+
+    .hero {
+      padding-block: 3rem;
+      background: linear-gradient(180deg, #ffffff 0%, var(--brand-50) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 2.5vw + 1rem, 3rem);
+      line-height: 1.2;
+      margin: 0 0 .75rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 65ch;
+      margin: 0 0 1rem 0;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      padding-block: 2.25rem;
+    }
+
+    .section h2 {
+      font-size: clamp(1.25rem, 1.2vw + 1rem, 2rem);
+      margin: 0 0 .75rem 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .card {
+      border-color: var(--border) !important;
+      border-radius: var(--radius) !important;
+      background: var(--panel);
+      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.04);
+    }
+
+    .card-title {
+      letter-spacing: -0.01em;
+    }
+
+    .chart-box {
+      min-height: 280px;
+      height: 320px;
+      width: 100%;
+      position: relative;
+    }
+
+    .badge {
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .25rem .6rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-risk {
+      border: 1px solid transparent;
+    }
+
+    .badge-risk.ok {
+      background: #e6f0ff;
+      /* blue tint */
+      color: #1d4ed8;
+      border-color: #c7d8ff;
+    }
+
+    .badge-risk.warn {
+      background: #fff7e6;
+      /* amber tint */
+      color: #b45309;
+      border-color: #ffe0a6;
+    }
+
+    .badge-risk.danger {
+      background: #ffe8e8;
+      /* red tint */
+      color: #b91c1c;
+      border-color: #ffc6c6;
+    }
+
+    .map-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .map-placeholder {
+      background: linear-gradient(180deg, #f6f8fe 0%, #eef3ff 100%);
+      border-bottom: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      color: #1e293b;
+    }
+
+    .map-placeholder .chip {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .4rem .75rem;
+      font-weight: 700;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+    }
+
+    .how {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .how-step {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: grid;
+      gap: .35rem;
+    }
+
+    .how-step h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .how-step p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .metrics-table thead th {
+      background: #f1f5ff;
+      color: #1e3a8a;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metrics-table tbody th,
+    .metrics-table tbody td {
+      border-top: 1px solid var(--border);
+    }
+
+    .form-select {
+      border-color: var(--border);
+      border-radius: 10px;
+    }
+
+    .form-select:focus {
+      border-color: var(--brand-600);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .footer-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+
+    .small {
+      font-size: .9rem;
+    }
+
+    @media (min-width: 640px) {
+      .footer-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>India Flood Monitor</span>
+      </div>
+
+      <nav class="menu" aria-label="Primary navigation tabs">
+        <a href="analytics.html">Analytics</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="awareness-education.html">Awareness</a>
+        <a href="satellite-drone-imagery.html">Imagery</a>
+        <a href="data-sources.html">Data Sources</a>
+        <a href="historical.html">Historical</a>
+        <a href="community-reports.html">Community</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="auth.html">Login</a>
+        <a href="index.html">Home</a>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <header style="background-color: #f5f5f5; padding: 10px 0;">
+    <div class="container nav" role="navigation" aria-label="Primary"
+      style="display: flex; justify-content: center; align-items: center; height: 80px;">
+      <div class="brand" style="text-align: center;">
+        <span style="font-size: 24px; font-weight: bold; color: #333;">
+          Analytics and Prediction
+        </span>
+      </div>
+    </div>
+  </header>
+
+
+
+
+  <main id="content" class="py-4">
+    <div class="container-fluid">
+
+      <section class="mb-3">
+        <div class="row align-items-end g-3">
+          
+          <div class="col-12 col-lg-4">
+            <div class="card">
+              <div class="card-body">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <label for="modelSelect" class="form-label mb-0">Select ML Model</label>
+                  <select id="modelSelect" class="form-select form-select-sm" aria-label="Select ML model">
+                    <option value="xgboost" selected>XGBoost (Gradient Boosted Trees)</option>
+                    <option value="lstm">LSTM (Recurrent Neural Network)</option>
+                    <option value="rf">Random Forest</option>
+                  </select>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="row g-3">
+
+        <div class="col-12 col-lg-8">
+
+          <article class="card mb-3" aria-labelledby="chartPredActualTitle">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h2 id="chartPredActualTitle" class="card-title h5 mb-0">Predicted vs. Actual Flood Levels</h2>
+                <span class="text-secondary small">Window: last 24 hours</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="predActualChart" aria-label="Line chart comparing predicted and actual flood levels"
+                  role="img"></canvas>
+              </div>
+            </div>
+          </article>
+
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <article class="card h-100" aria-labelledby="chartCorrelationTitle">
+                <div class="card-body d-flex flex-column">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 id="chartCorrelationTitle" class="card-title h6 mb-0">Rainfall vs. River Level Correlation</h2>
+                    <span class="text-secondary small">Sample IoT stations</span>
+                  </div>
+                  <div class="chart-box flex-grow-1">
+                    <canvas id="correlationChart" aria-label="Scatter plot of rainfall vs river level"
+                      role="img"></canvas>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <div class="col-12 col-md-6">
+              <article class="card h-100" aria-labelledby="chartFeatureTitle">
+                <div class="card-body d-flex flex-column">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h2 id="chartFeatureTitle" class="card-title h6 mb-0">Feature Importance</h2>
+                    <span class="text-secondary small" id="featureModelLabel">Model: XGBoost</span>
+                  </div>
+                  <div class="chart-box flex-grow-1">
+                    <canvas id="featureChart" aria-label="Bar chart of feature importance" role="img"></canvas>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+
+        <aside class="col-12 col-lg-4" aria-label="Model outputs and metrics">
+
+          <article class="card mb-3" aria-labelledby="liveOutputTitle">
+            <div class="card-body">
+              <h2 id="liveOutputTitle" class="card-title h5">Live ML Output</h2>
+              <p class="mb-1 text-secondary small">Prediction horizon: next 6 hours</p>
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <div>
+                  <div class="text-secondary small">Flood probability</div>
+                  <div class="display-6 fw-bold" id="probValue">82%</div>
+                </div>
+                <span id="riskBadge" class="badge badge-risk danger fs-6">High Risk</span>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <div class="border rounded p-2">
+                    <div class="text-secondary small">Confidence Interval</div>
+                    <div class="fw-semibold" id="ciValue">0.76 – 0.88</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="border rounded p-2">
+                    <div class="text-secondary small">Model</div>
+                    <div class="fw-semibold" id="modelName">XGBoost</div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-secondary small mt-2">Last updated: <span id="lastUpdated">Just now</span></div>
+            </div>
+          </article>
+
+
+          <article class="card" aria-labelledby="metricsTitle">
+            <div class="card-body">
+              <h2 id="metricsTitle" class="card-title h5">Accuracy Metrics</h2>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle metrics-table mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col" class="text-end">Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="metricsBody">
+                    <tr>
+                      <th scope="row">RMSE</th>
+                      <td class="text-end" data-metric="rmse">0.23</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Precision</th>
+                      <td class="text-end" data-metric="precision">0.91</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Recall</th>
+                      <td class="text-end" data-metric="recall">0.87</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">F1-Score</th>
+                      <td class="text-end" data-metric="f1">0.89</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ROC-AUC</th>
+                      <td class="text-end" data-metric="auc">0.95</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <footer class="py-4 mt-4">
+    <div class="container-fluid">
+      <div class="row g-2 align-items-center">
+        <div class="col-12 col-md">
+          <div class="small text-secondary">
+            © 2025 Flood Monitor India. Built for “IoT and Image Processing Based Flood Prediction and Monitoring System
+            for India.”
+          </div>
+        </div>
+        <div class="col-12 col-md-auto">
+          <ul class="nav justify-content-md-end">
+            <li class="nav-item"><a class="nav-link px-2 small" href="#">Research Paper</a></li>
+            <li class="nav-item"><a class="nav-link px-2 small" href="#">API Docs</a></li>
+            <li class="nav-item"><a class="nav-link px-2 small"
+                href="mailto:contact@floodmonitor.in">contact@floodmonitor.in</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    // Utility: update risk badge based on probability (0-1)
+    function setRisk(prob) {
+      const badge = document.getElementById('riskBadge');
+      badge.classList.remove('ok', 'warn', 'danger');
+      let label = 'Low Risk';
+      if (prob >= 0.75) {
+        badge.classList.add('danger');
+        label = 'High Risk';
+      } else if (prob >= 0.4) {
+        badge.classList.add('warn');
+        label = 'Moderate Risk';
+      } else {
+        badge.classList.add('ok');
+        label = 'Low Risk';
+      }
+      badge.textContent = label;
+      document.getElementById('probValue').textContent = Math.round(prob * 100) + '%';
+    }
+
+    // Seed example data
+    const hours = Array.from({ length: 24 }, (_, i) => {
+      const d = new Date();
+      d.setHours(d.getHours() - (23 - i));
+      return d.toLocaleTimeString([], { hour: '2-digit' });
+    });
+
+    // Charts instances
+    let predActualChart, correlationChart, featureChart;
+
+    function initCharts() {
+      const paCtx = document.getElementById('predActualChart');
+      const crCtx = document.getElementById('correlationChart');
+      const feCtx = document.getElementById('featureChart');
+
+      // Predicted vs Actual (line)
+      predActualChart = new Chart(paCtx, {
+        type: 'line',
+        data: {
+          labels: hours,
+          datasets: [
+            {
+              label: 'Actual Level (m)',
+              data: [2.1, 2.15, 2.2, 2.25, 2.4, 2.45, 2.5, 2.55, 2.7, 2.8, 2.85, 2.9, 3.0, 3.1, 3.2, 3.25, 3.3, 3.35, 3.45, 3.5, 3.55, 3.6, 3.65, 3.7],
+              borderColor: '#111827',
+              backgroundColor: 'rgba(17,24,39,0.08)',
+              tension: 0.25,
+              borderWidth: 2,
+              pointRadius: 0
+            },
+            {
+              label: 'Predicted Level (m)',
+              data: [2.05, 2.1, 2.15, 2.2, 2.35, 2.4, 2.45, 2.5, 2.62, 2.72, 2.78, 2.86, 2.95, 3.03, 3.15, 3.22, 3.26, 3.32, 3.42, 3.48, 3.54, 3.61, 3.68, 3.72],
+              borderColor: '#1662c6',
+              backgroundColor: 'rgba(22,98,198,0.10)',
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 0,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { display: false } },
+            y: { title: { display: true, text: 'Water Level (m)' } }
+          },
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+
+      // Correlation (scatter)
+      correlationChart = new Chart(crCtx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Stations',
+            data: [
+              { x: 10, y: 2.2 }, { x: 20, y: 2.35 }, { x: 35, y: 2.6 },
+              { x: 50, y: 2.95 }, { x: 65, y: 3.25 }, { x: 80, y: 3.55 },
+              { x: 95, y: 3.7 }
+            ],
+            backgroundColor: '#1662c6'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: 'Rainfall (mm)' } },
+            y: { title: { display: true, text: 'River Level (m)' } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+
+      // Feature Importance (bar)
+      featureChart = new Chart(feCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Rainfall', 'Upstream Level', 'S1 Flood Mask', 'Soil Moisture', 'Catchment Slope', 'NDVI', 'Temperature'],
+          datasets: [{
+            label: 'Importance',
+            data: [0.34, 0.28, 0.14, 0.10, 0.07, 0.04, 0.03],
+            backgroundColor: ['#1662c6', '#1d72e0', '#4d94ea', '#8db9f4', '#b3cef8', '#cfe0fb', '#dfe9fd'],
+            borderColor: '#ffffff',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { title: { display: true, text: 'Relative Importance' }, beginAtZero: true, max: 0.4 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+    }
+
+    // Demo: swap data and metrics based on model selection
+    function updateForModel(modelKey) {
+      const nameMap = { xgboost: 'XGBoost', lstm: 'LSTM', rf: 'Random Forest' };
+      document.getElementById('modelName').textContent = nameMap[modelKey] || 'Model';
+      document.getElementById('featureModelLabel').textContent = 'Model: ' + (nameMap[modelKey] || 'Model');
+
+      // Example probability + CI per model
+      let prob = 0.82, ci = [0.76, 0.88];
+      let metrics = { rmse: 0.23, precision: 0.91, recall: 0.87, f1: 0.89, auc: 0.95 };
+
+      if (modelKey === 'lstm') {
+        prob = 0.68; ci = [0.60, 0.76];
+        metrics = { rmse: 0.20, precision: 0.88, recall: 0.90, f1: 0.89, auc: 0.94 };
+      } else if (modelKey === 'rf') {
+        prob = 0.54; ci = [0.45, 0.63];
+        metrics = { rmse: 0.27, precision: 0.85, recall: 0.81, f1: 0.83, auc: 0.91 };
+      }
+
+      // Update risk + CI
+      setRisk(prob);
+      document.getElementById('ciValue').textContent = ci[0].toFixed(2) + ' – ' + ci[1].toFixed(2);
+      document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+
+      // Update metrics table
+      const body = document.getElementById('metricsBody');
+      body.querySelector('[data-metric="rmse"]').textContent = metrics.rmse.toFixed(2);
+      body.querySelector('[data-metric="precision"]').textContent = metrics.precision.toFixed(2);
+      body.querySelector('[data-metric="recall"]').textContent = metrics.recall.toFixed(2);
+      body.querySelector('[data-metric="f1"]').textContent = metrics.f1.toFixed(2);
+      body.querySelector('[data-metric="auc"]').textContent = metrics.auc.toFixed(2);
+
+      // Update charts with slight variations to simulate model behavior
+      if (predActualChart) {
+        const baseActual = [2.1, 2.15, 2.2, 2.25, 2.4, 2.45, 2.5, 2.55, 2.7, 2.8, 2.85, 2.9, 3.0, 3.1, 3.2, 3.25, 3.3, 3.35, 3.45, 3.5, 3.55, 3.6, 3.65, 3.7];
+        let predicted;
+        if (modelKey === 'xgboost') {
+          predicted = [2.05, 2.1, 2.15, 2.2, 2.35, 2.4, 2.45, 2.5, 2.62, 2.72, 2.78, 2.86, 2.95, 3.03, 3.15, 3.22, 3.26, 3.32, 3.42, 3.48, 3.54, 3.61, 3.68, 3.72];
+        } else if (modelKey === 'lstm') {
+          predicted = baseActual.map((v, i) => v + (Math.sin(i / 4) * 0.03));
+        } else {
+          predicted = baseActual.map((v, i) => v + (i % 5 === 0 ? 0.06 : -0.02));
+        }
+        predActualChart.data.datasets[0].data = baseActual;
+        predActualChart.data.datasets[1].data = predicted;
+        predActualChart.update();
+      }
+
+      if (correlationChart) {
+        let data;
+        if (modelKey === 'lstm') {
+          data = [{ x: 12, y: 2.18 }, { x: 24, y: 2.33 }, { x: 38, y: 2.58 }, { x: 52, y: 2.92 }, { x: 67, y: 3.26 }, { x: 79, y: 3.49 }, { x: 93, y: 3.66 }];
+        } else if (modelKey === 'rf') {
+          data = [{ x: 8, y: 2.12 }, { x: 18, y: 2.28 }, { x: 31, y: 2.55 }, { x: 48, y: 2.9 }, { x: 62, y: 3.18 }, { x: 78, y: 3.46 }, { x: 96, y: 3.71 }];
+        } else {
+          data = [{ x: 10, y: 2.2 }, { x: 20, y: 2.35 }, { x: 35, y: 2.6 }, { x: 50, y: 2.95 }, { x: 65, y: 3.25 }, { x: 80, y: 3.55 }, { x: 95, y: 3.7 }];
+        }
+        correlationChart.data.datasets[0].data = data;
+        correlationChart.update();
+      }
+
+      if (featureChart) {
+        if (modelKey === 'xgboost') {
+          featureChart.data.datasets[0].data = [0.34, 0.28, 0.14, 0.10, 0.07, 0.04, 0.03];
+        } else if (modelKey === 'lstm') {
+          featureChart.data.datasets[0].data = [0.29, 0.26, 0.16, 0.11, 0.08, 0.06, 0.04];
+        } else {
+          featureChart.data.datasets[0].data = [0.31, 0.24, 0.12, 0.12, 0.08, 0.07, 0.06];
+        }
+        featureChart.update();
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      updateForModel(document.getElementById('modelSelect').value);
+
+      document.getElementById('modelSelect').addEventListener('change', (e) => {
+        updateForModel(e.target.value);
+      });
+    });
+
+    // Placeholder: expose hooks for future dynamic integration
+    window.analyticsAPI = {
+      setModel: updateForModel,
+      setProbability: setRisk,
+      updateMetrics(metricsObj) {
+        const body = document.getElementById('metricsBody');
+        const map = {
+          rmse: 'rmse',
+          precision: 'precision',
+          recall: 'recall',
+          f1: 'f1',
+          auc: 'auc'
+        };
+        Object.keys(map).forEach((k) => {
+          if (metricsObj[k] != null) {
+            body.querySelector('[data-metric="' + map[k] + '"]').textContent =
+              Number(metricsObj[k]).toFixed(2);
+          }
+        });
+      }
+    };
+  </script>
+</body>
+
+</html>

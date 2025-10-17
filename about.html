@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <title>About | IoT & Image Processing Flood Monitoring (India)</title>
+    <meta
+      name="description"
+      content="About the IoT and Image Processing Based Flood Prediction and Monitoring System for India — aims, methodology, components, tech stack, and contributors."
+    />
+      
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <style>
+      /* =========================
+         Design Tokens (3-5 colors)
+         ========================= */
+      :root{
+        --brand: #1e40af;   /* primary blue */
+        --bg:    #f8fafc;   /* background neutral */
+        --panel: #ffffff;   /* surfaces/panels */
+        --fg:    #0f172a;   /* text (slate-900) */
+        --muted: #64748b;   /* secondary text */
+
+        --radius: 12px;
+
+        /* Derived tokens (from the 5 colors above) */
+        --brand-tint: color-mix(in srgb, var(--brand) 12%, var(--bg) 88%);
+        --border:     color-mix(in srgb, var(--fg) 12%, var(--bg) 88%);
+        --ring:       color-mix(in srgb, var(--brand) 35%, transparent);
+        --shadow:     0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.05);
+      }
+
+      /* =====
+         Base
+         ===== */
+      *{ box-sizing: border-box }
+      html,body{ height:100% }
+      body{
+        margin:0;
+        font-family: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+        line-height:1.6;
+        color:var(--fg);
+        background:var(--bg);
+      }
+      img{ max-width:100%; display:block }
+      a{ color:var(--brand); text-decoration:none }
+      a:hover{ text-decoration:underline }
+      a:focus-visible,
+      button:focus-visible,
+      .btn:focus-visible,
+      .form-control:focus{
+        outline: none;
+        box-shadow: 0 0 0 3px var(--ring);
+      }
+
+      /* =======
+         Layout
+         ======= */
+      .container{
+        width:100%;
+        max-width:1200px;
+        margin-inline:auto;
+        padding-inline:1rem;
+      }
+      header{
+        background:#ffffffcc;
+        backdrop-filter: saturate(180%) blur(6px);
+        border-bottom:1px solid var(--border);
+        position:sticky; top:0; z-index:20;
+      }
+      .nav{
+        display:flex; align-items:center; justify-content:space-between;
+        padding-block:0.75rem; gap:1rem;
+      }
+
+      /* ============
+         Navigation
+         ============ */
+      .brand{
+        display:flex; align-items:center; gap:0.5rem;
+        font-weight:700; color:var(--brand);
+        white-space:nowrap;
+      }
+      .brand-mark{
+        width:28px; height:28px; border-radius:50%;
+        background: var(--brand);
+        display:inline-block;
+      }
+      .menu{
+        display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+      }
+      .menu a{
+        color:var(--fg); font-weight:600;
+        padding:.5rem .6rem; border-radius:8px;
+        border:1px solid transparent;
+      }
+      .menu a:hover{
+        background: var(--brand-tint);
+        text-decoration:none;
+      }
+
+      /* =========
+         Buttons
+         ========= */
+      /* Custom pill button variant used in header (non-Bootstrap) */
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center;
+        padding:0.75rem 1rem;
+        background:var(--brand); color:#fff;
+        border-radius:999px; border:1px solid transparent;
+        font-weight:700; letter-spacing:0.2px;
+        transition: transform .05s ease, box-shadow .2s ease, background .2s ease;
+        box-shadow: 0 1px 0 rgba(0,0,0,.04);
+      }
+      .btn:hover{
+        background: color-mix(in srgb, var(--brand) 85%, var(--fg) 15%);
+        text-decoration:none;
+      }
+      .btn:active{ transform:translateY(1px) }
+
+      /* Bootstrap button overrides for consistency with theme */
+      .btn-primary{
+        --bs-btn-bg: var(--brand);
+        --bs-btn-border-color: var(--brand);
+        --bs-btn-color: #fff;
+        --bs-btn-hover-bg: color-mix(in srgb, var(--brand) 85%, var(--fg) 15%);
+        --bs-btn-hover-border-color: color-mix(in srgb, var(--brand) 85%, var(--fg) 15%);
+        --bs-btn-focus-shadow-rgb: 30,64,175; /* fallback focus ring color */
+        --bs-btn-active-bg: color-mix(in srgb, var(--brand) 80%, var(--fg) 20%);
+        --bs-btn-active-border-color: color-mix(in srgb, var(--brand) 80%, var(--fg) 20%);
+      }
+      .btn-outline-secondary{
+        --bs-btn-color: var(--fg);
+        --bs-btn-border-color: var(--border);
+        --bs-btn-hover-color: var(--fg);
+        --bs-btn-hover-bg: var(--brand-tint);
+        --bs-btn-hover-border-color: var(--border);
+        --bs-btn-active-bg: var(--brand-tint);
+        --bs-btn-active-border-color: var(--border);
+      }
+      .link-secondary{ color: var(--muted) !important }
+      .link-secondary:hover{ color: var(--fg) !important }
+
+      /* =====
+         Hero
+         ===== */
+      .hero{
+        padding-block:3rem;
+        background: var(--brand-tint);
+        border-bottom:1px solid var(--border);
+      }
+      .pill{
+        display:inline-block; padding:.35rem .65rem;
+        border-radius:999px; font-weight:700; font-size:.8rem;
+        background: var(--panel);
+        border:1px solid var(--border);
+        color: var(--brand);
+      }
+      .hero h1{
+        font-size: clamp(1.8rem, 2.5vw + 1rem, 3rem);
+        line-height:1.2; margin:0 0 .75rem 0;
+        letter-spacing:-0.02em;
+      }
+      .lead{
+        color:var(--muted);
+        font-size:1.05rem; max-width:65ch; margin:0 0 1rem 0;
+      }
+
+      /* =====
+         Sections
+         ===== */
+      .section{ padding-block:2.25rem }
+      .section-title{ letter-spacing:-0.01em }
+      .muted{ color:var(--muted) }
+
+      /* =====
+         Stats
+         ===== */
+      .stats{ display:grid; gap:1rem }
+      .stat-card{
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:var(--radius);
+        padding:1rem;
+        display:flex; flex-direction:column; gap:.35rem;
+        box-shadow: var(--shadow);
+      }
+      .stat-label{ color:var(--muted); font-size:.9rem }
+      .stat-value{ font-size:1.75rem; font-weight:800; letter-spacing:-0.02em }
+      .stat-trend{ font-size:.85rem }
+      .badge{
+        font-size:.75rem; font-weight:700;
+        color: var(--brand);
+        background: var(--brand-tint);
+        border:1px solid var(--border);
+        padding:.2rem .5rem; border-radius:999px;
+      }
+
+      /* ============
+         Map snapshot
+         ============ */
+      .map-card{
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:var(--radius);
+        overflow:hidden; box-shadow: var(--shadow);
+      }
+      .map-placeholder{
+        background: var(--brand-tint);
+        border-bottom:1px solid var(--border);
+        aspect-ratio: 16 / 9;
+        display:grid; place-items:center;
+        color: var(--fg);
+      }
+      .map-placeholder .chip{
+        background:var(--panel); border:1px solid var(--border);
+        border-radius:999px; padding:.4rem .75rem; font-weight:700;
+        box-shadow: 0 1px 0 rgba(0,0,0,.04);
+      }
+      .map-meta{
+        padding:0.875rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;
+      }
+
+      /* =============
+         How it works
+         ============= */
+      .how{ display:grid; gap:1rem }
+      .how-step{
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:var(--radius);
+        padding:1rem; display:grid; gap:.35rem;
+        box-shadow: var(--shadow);
+      }
+      .how-step h3{ margin:0; font-size:1.05rem }
+      .how-step p{ margin:0; color:var(--muted) }
+
+      /* ======
+         Cards
+         ====== */
+      .card{ border-radius: var(--radius); border:1px solid var(--border) }
+      .card.shadow-sm{ box-shadow: var(--shadow) }
+      .card .small.text-muted{ color: var(--muted) !important }
+
+      /* ======
+         Extras
+         ====== */
+      .avatar{
+        width:48px; height:48px; border-radius:50%;
+        object-fit:cover; border:1px solid var(--border);
+        background: var(--panel);
+      }
+      .stack-badge{
+        display:inline-block; padding:.35rem .6rem; border-radius:999px;
+        background: var(--brand-tint); color: var(--brand);
+        border:1px solid var(--border); font-weight:600; font-size:.85rem;
+      }
+
+      /* ======
+         Footer
+         ====== */
+      footer{ border-top:1px solid var(--border); background: var(--panel) }
+
+      /* ===========
+         Responsive
+         =========== */
+      @media (min-width: 640px){
+        .stats{ grid-template-columns: repeat(2, minmax(0, 1fr)) }
+        .how{ grid-template-columns: repeat(2, minmax(0, 1fr)) }
+        .footer-grid{ grid-template-columns: 2fr 1fr }
+      }
+      @media (min-width: 960px){
+        .hero .container .row{ align-items:center }
+        .stats{ grid-template-columns: repeat(4, minmax(0, 1fr)) }
+        .how{ grid-template-columns: repeat(3, minmax(0, 1fr)) }
+      }
+    </style>
+  </head>
+  <body data-bs-spy="scroll" data-bs-target="#aboutNav" tabindex="0">
+
+    <header>
+      <div class="container nav" role="navigation" aria-label="Primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>India Flood Monitor</span>
+        </div>
+
+        <nav class="menu" aria-label="Primary navigation tabs">
+          <a href="analytics.html">Analytics</a>
+          <a href="alerts.html">Alerts</a>
+          <a href="awareness-education.html">Awareness</a>
+          <a href="satellite-drone-imagery.html">Imagery</a>
+          <a href="data-sources.html">Data Sources</a>
+          <a href="historical.html">Historical</a>
+          <a href="community-reports.html">Community</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="auth.html">Login</a>
+          <a href="index.html">Home</a>
+        </nav>
+
+        
+      </div>
+    </header>
+
+   <header style="background-color: #f5f5f5; padding: 10px 0;">
+    <div class="container nav" role="navigation" aria-label="Primary"
+      style="display: flex; justify-content: center; align-items: center; height: 80px;">
+      <div class="brand" style="text-align: center;">
+        <span style="font-size: 24px; font-weight: bold; color: #333;">
+          About
+        </span>
+      </div>
+    </div>
+  </header>
+
+    <header class="hero py-5">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-12 col-lg-7">
+            <span class="pill mb-3">About the Project</span>
+            <h1 class="display-5 fw-bold text-balance mb-3">
+              IoT and Image Processing Based Flood Prediction and Monitoring System for India
+            </h1>
+            <p class="lead">
+              A unified platform combining IoT river gauges, satellite/drone imagery, and AI models to predict, monitor,
+              and communicate flood risks to authorities and the public across India.
+            </p>
+            <div class="d-flex gap-2 mt-3">
+              <a class="btn btn-primary" id="primaryGithubBtn" href="#" target="_blank" rel="noopener">View GitHub Repository</a>
+              <button class="btn btn-outline-secondary" id="copyRepoBtn" type="button">Copy Repo URL</button>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h5 class="card-title fw-semibold">At a Glance</h5>
+                <div class="row g-3 mt-2">
+                  <div class="col-6">
+                    <div class="p-3 bg-white rounded border">
+                      <div class="small text-muted">Core Components</div>
+                      <div class="fw-bold">IoT, AI, Satellite</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-3 bg-white rounded border">
+                      <div class="small text-muted">Coverage</div>
+                      <div class="fw-bold">Pan-India</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-3 bg-white rounded border">
+                      <div class="small text-muted">Realtime Alerts</div>
+                      <div class="fw-bold">SMS, Email, WhatsApp</div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="p-3 bg-white rounded border">
+                      <div class="small text-muted">Visual Layers</div>
+                      <div class="fw-bold">NDWI, SAR, Optical</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3">
+                  <div class="small text-muted">Repo</div>
+                  <div class="text-truncate" id="repoUrlDisplay" title="">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      
+      <section id="aim" class="py-5">
+        <div class="container">
+          <h2 class="section-title h3 mb-4">Project Aim, Methodology, and Components</h2>
+          <div class="row g-4">
+            <div class="col-12 col-lg-5">
+              <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                  <h5 class="card-title fw-semibold">Aim</h5>
+                  <ul class="mt-3 list-unstyled list-check">
+                    <li class="mb-2">Predict flood risk proactively using multi-source data.</li>
+                    <li class="mb-2">Provide real-time monitoring and map-based visualization.</li>
+                    <li class="mb-2">Enable rapid, reliable alerts to citizens and officials.</li>
+                    <li>Support data-driven decisions for response and resource allocation.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-7">
+              <div class="accordion" id="methodologyAccordion">
+                <div class="accordion-item">
+                  <h2 class="accordion-header" id="m1h">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#m1" aria-expanded="true" aria-controls="m1">
+                      Methodology Overview
+                    </button>
+                  </h2>
+                  <div id="m1" class="accordion-collapse collapse show" aria-labelledby="m1h" data-bs-parent="#methodologyAccordion">
+                    <div class="accordion-body">
+                      <ol class="mb-0">
+                        <li class="mb-2"><strong>Data Ingestion:</strong> IoT river gauges and rainfall sensors stream data; satellite/drone imagery (Sentinel-1/2) is fetched routinely.</li>
+                        <li class="mb-2"><strong>Preprocessing:</strong> Denoising, cloud masking, and alignment; derive indices such as NDWI and SAR backscatter features.</li>
+                        <li class="mb-2"><strong>Modeling:</strong> Python ML models estimate flood extent and risk thresholds per basin/district using historical patterns.</li>
+                        <li class="mb-2"><strong>Decision & Alerts:</strong> Thresholds convert risk scores to status (Safe/Warning/Danger); alerts sent via SMS/Email/WhatsApp.</li>
+                        <li><strong>Visualization:</strong> Web dashboard overlays NDWI/SAR/Optical layers; admins review logs, retrain models, and export reports.</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-item mt-3">
+                  <h2 class="accordion-header" id="m2h">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#m2" aria-expanded="false" aria-controls="m2">
+                      Main Components
+                    </button>
+                  </h2>
+                  <div id="m2" class="accordion-collapse collapse" aria-labelledby="m2h" data-bs-parent="#methodologyAccordion">
+                    <div class="accordion-body">
+                      <div class="row g-3">
+                        <div class="col-12 col-md-4">
+                          <div class="card h-100 border">
+                            <div class="card-body">
+                              <h6 class="fw-bold">IoT Sensors</h6>
+                              <p class="mb-0">River level, rainfall, and flow sensors publish real-time data to the platform.</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="card h-100 border">
+                            <div class="card-body">
+                              <h6 class="fw-bold">AI/ML Models</h6>
+                              <p class="mb-0">Python-based models predict flood extent and severity with retraining controls.</p>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="card h-100 border">
+                            <div class="card-body">
+                              <h6 class="fw-bold">Satellite & Drone</h6>
+                              <p class="mb-0">Sentinel-1/2, NDWI, SAR, and Optical layers for robust, all-weather insights.</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div> 
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="stack" class="py-5 bg-light">
+        <div class="container">
+          <h2 class="section-title h3 mb-4">Technology Stack</h2>
+          <p class="mb-3">
+            This project is built with a modern, scalable stack supporting real-time data ingest, geospatial analytics, and interactive web visualization.
+          </p>
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="p-3 bg-white border rounded h-100">
+                <div class="small text-muted mb-2">Frontend</div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="stack-badge">React</span>
+                  <span class="stack-badge">Leaflet</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="p-3 bg-white border rounded h-100">
+                <div class="small text-muted mb-2">Backend</div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="stack-badge">FastAPI</span>
+                  <span class="stack-badge">Python ML models</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="p-3 bg-white border rounded h-100">
+                <div class="small text-muted mb-2">Data & GIS</div>
+                <div class="d-flex flex-wrap gap-2">
+                  <span class="stack-badge">PostGIS</span>
+                  <span class="stack-badge">Sentinel-1/2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-info mt-4 mb-0" role="alert">
+            Looking for implementation details? See the repository’s README for setup, endpoints, and data workflows.
+          </div>
+        </div>
+      </section>
+
+      
+      <section id="team" class="py-5">
+        <div class="container">
+          <h2 class="section-title h3 mb-4">Team & Contributors</h2>
+          <p class="mb-4">Meet the people building and maintaining this project.</p>
+          <div id="teamGrid" class="row g-4">
+             Populated by JavaScript 
+          </div>
+        </div>
+      </section>
+
+     
+      <section id="repo" class="py-5 bg-light">
+        <div class="container">
+          <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-8">
+              <h3 class="h4 section-title mb-2">Explore the Repository</h3>
+              <p class="mb-0">
+                Browse the code, open issues, and contribute on GitHub. We welcome bug reports, feature requests, and pull requests.
+              </p>
+            </div>
+            <div class="col-12 col-lg-4 d-flex gap-2 justify-content-lg-end">
+              <a class="btn btn-primary" id="repoCtaBtn" href="#" target="_blank" rel="noopener">Open GitHub</a>
+              <button class="btn btn-outline-secondary" id="copyRepoBtn2" type="button">Copy URL</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer py-4">
+      <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <img src="/placeholder-logo.svg" alt="" width="20" height="20" />
+          <span class="small">© <span id="year"></span> Flood Monitor India</span>
+        </div>
+        <div class="d-flex gap-3 small">
+          <a class="link-secondary text-decoration-none" href="/alerts.html">Alerts</a>
+          <a class="link-secondary text-decoration-none" href="/admin.html">Admin</a>
+          <a class="link-secondary text-decoration-none" href="#aim">Aim</a>
+          <a class="link-secondary text-decoration-none" href="#stack">Stack</a>
+          <a class="link-secondary text-decoration-none" href="#team">Team</a>
+        </div>
+      </div>
+    </footer>
+
+     
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      // Configuration: set your GitHub repository URL here
+      const REPO_URL = "https://github.com/your-org/flood-prediction-india";
+
+      // Sample contributors — replace or extend as needed
+      const TEAM = [
+        { name: "A. Sharma", role: "Project Lead", avatar: "/placeholder-user.jpg", email: "a.sharma@example.com" },
+        { name: "R. Gupta", role: "ML Engineer", avatar: "/placeholder-user.jpg", email: "r.gupta@example.com" },
+        { name: "S. Iyer", role: "IoT Specialist", avatar: "/placeholder-user.jpg", email: "s.iyer@example.com" },
+        { name: "N. Khan", role: "Geospatial Analyst", avatar: "/placeholder-user.jpg", email: "n.khan@example.com" },
+        { name: "P. Mehta", role: "Frontend Engineer", avatar: "/placeholder-user.jpg", email: "p.mehta@example.com" },
+        { name: "V. Rao", role: "Backend Engineer", avatar: "/placeholder-user.jpg", email: "v.rao@example.com" },
+      ];
+
+      function renderTeam() {
+        const grid = document.getElementById("teamGrid");
+        grid.innerHTML = "";
+        TEAM.forEach(member => {
+          const col = document.createElement("div");
+          col.className = "col-12 col-sm-6 col-lg-4";
+          col.innerHTML = `
+            <div class="card h-100 shadow-sm">
+              <div class="card-body d-flex gap-3">
+                <img class="avatar" src="${member.avatar}" alt="Photo of ${member.name}" />
+                <div class="flex-grow-1">
+                  <h6 class="mb-1 fw-bold">${member.name}</h6>
+                  <div class="text-muted small mb-2">${member.role}</div>
+                  <a class="btn btn-sm btn-outline-primary" href="mailto:${member.email}" aria-label="Email ${member.name}">
+                    Email
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+          grid.appendChild(col);
+        });
+      }
+
+      function setupRepoLinks() {
+        const year = document.getElementById("year");
+        year.textContent = new Date().getFullYear();
+
+        const repoBtns = [
+          document.getElementById("githubBtn"),
+          document.getElementById("primaryGithubBtn"),
+          document.getElementById("repoCtaBtn")
+        ].filter(Boolean);
+
+        const display = document.getElementById("repoUrlDisplay");
+        display.textContent = REPO_URL;
+        display.title = REPO_URL;
+
+        repoBtns.forEach(btn => {
+          btn.href = REPO_URL;
+        });
+
+        function copyRepoUrl() {
+          navigator.clipboard.writeText(REPO_URL).then(() => {
+            const toast = document.createElement("div");
+            toast.className = "toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-3";
+            toast.setAttribute("role", "status");
+            toast.setAttribute("aria-live", "polite");
+            toast.innerHTML = `
+              <div class="d-flex">
+                <div class="toast-body">Repository URL copied to clipboard.</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+              </div>
+            `;
+            document.body.appendChild(toast);
+            const toastInst = new bootstrap.Toast(toast, { delay: 2000 });
+            toastInst.show();
+            setTimeout(() => toast.remove(), 2500);
+          });
+        }
+
+        const copyButtons = [document.getElementById("copyRepoBtn"), document.getElementById("copyRepoBtn2")].filter(Boolean);
+        copyButtons.forEach(btn => btn.addEventListener("click", copyRepoUrl));
+      }
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        renderTeam();
+        setupRepoLinks();
+
+        // Enable scrollspy after content laid out
+        const dataSpyList = [].slice.call(document.querySelectorAll('[data-bs-spy="scroll"]'));
+        dataSpyList.forEach(function (dataSpyEl) {
+          bootstrap.ScrollSpy.getInstance(dataSpyEl) || new bootstrap.ScrollSpy(dataSpyEl, { target: '#aboutNav' });
+        });
+      });
+    </script>
+  </body>
+</html>

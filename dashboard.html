@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IoT & Image Processing Based Flood Prediction and Monitoring - Live Dashboard</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    :root {
+      /* Core palette (max 5 colors) */
+      --brand: #1e3a8a;
+      /* primary blue (matches landing) */
+      --accent: #0ea5e9;
+      /* sky blue accent */
+      --bg: #f7fbff;
+      /* soft blue background */
+      --panel: #ffffff;
+      /* surfaces */
+      --fg: #0b1220;
+      /* deep blue-ish foreground */
+
+      /* Derived tokens */
+      --muted: rgba(11, 18, 32, .72);
+      --border: rgba(30, 58, 138, .15);
+      --ring: rgba(14, 165, 233, .35);
+      --shadow: 0 8px 24px rgba(30, 58, 138, .08);
+
+      --radius: 12px;
+    }
+
+    /* =========================
+         Base
+      ==========================*/
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    img {
+      max-width: 100%;
+      display: block
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+
+    a:hover {
+      text-decoration: underline
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* =========================
+         Layout & Header
+      ==========================*/
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    header {
+      background: rgba(255, 255, 255, .85);
+      backdrop-filter: saturate(180%) blur(6px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 0.75rem;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, .25);
+    }
+
+    /* Navigation */
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .menu a {
+      color: var(--fg);
+      font-weight: 600;
+      padding: .5rem .6rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .menu a:hover {
+      background: rgba(14, 165, 233, .12);
+      text-decoration: none;
+    }
+
+    .menu a:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    /* =========================
+         Buttons (override bootstrap subtly)
+      ==========================*/
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: transform .05s ease, box-shadow .2s ease, filter .2s ease;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, .10);
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--ring);
+      outline-offset: 2px
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(.95)
+    }
+
+    .btn-outline-primary {
+      color: var(--brand);
+      background: transparent;
+      border-color: var(--brand);
+    }
+
+    .btn-outline-primary:hover {
+      background: rgba(30, 58, 138, .08);
+    }
+
+    .btn-outline-secondary {
+      color: var(--fg);
+      border-color: var(--border);
+      background: transparent;
+    }
+
+    .btn-outline-secondary:hover {
+      background: rgba(14, 165, 233, .08);
+      border-color: var(--border);
+    }
+
+    /* Keep accent available if used elsewhere */
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(.95)
+    }
+
+    /* Active state for segmented controls */
+    .btn-group .btn.active {
+      background: var(--brand) !important;
+      color: #fff !important;
+      border-color: var(--brand) !important;
+      box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, .12);
+    }
+
+    /* =========================
+         Hero and Titles
+      ==========================*/
+    .hero {
+      padding-block: 3rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .title {
+      color: var(--brand);
+    }
+
+    .lead,
+    .text-muted {
+      color: var(--muted)
+    }
+
+    /* =========================
+         Cards & Panels
+      ==========================*/
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card .card-body {
+      padding: 1rem 1rem;
+    }
+
+    .shadow-sm {
+      box-shadow: var(--shadow) !important;
+    }
+
+    /* Filters & Forms */
+    .form-label {
+      font-weight: 600;
+      color: var(--fg)
+    }
+
+    .form-select {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #fff;
+    }
+
+    .form-select:focus {
+      box-shadow: 0 0 0 .2rem var(--ring);
+      border-color: var(--accent);
+    }
+
+    /* Badges */
+    .badge-risk {
+      border: 1px solid var(--border);
+      background: rgba(30, 58, 138, .06);
+      color: var(--brand);
+    }
+
+    /* =========================
+         Map & Legend
+      ==========================*/
+    #map {
+      height: 420px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      background: #eef5ff;
+      z-index: 0 !important;
+    }
+
+    .map-toolbar {
+      position: absolute;
+      top: .75rem;
+      right: .75rem;
+      z-index: 10;
+    }
+
+    .legend {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .6rem .75rem;
+    }
+
+    /* =========================
+         Stats & Readings
+      ==========================*/
+    .reading-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+
+    hr {
+      border-color: var(--border);
+    }
+
+    /* Footer note */
+    .footer-note {
+      color: var(--muted);
+      background: rgba(14, 165, 233, .06);
+      border: 1px solid var(--border);
+      padding: .75rem 1rem;
+      border-radius: var(--radius);
+    }
+
+    /* =========================
+         Responsive
+      ==========================*/
+    @media (min-width: 640px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: center
+      }
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container nav" role="navigation" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>India Flood Monitor</span>
+      </div>
+
+      <nav class="menu" aria-label="Primary navigation tabs">
+        <a href="analytics.html">Analytics</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="awareness-education.html">Awareness</a>
+        <a href="satellite-drone-imagery.html">Imagery</a>
+        <a href="data-sources.html">Data Sources</a>
+        <a href="historical.html">Historical</a>
+        <a href="community-reports.html">Community</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="auth.html">Login</a>
+        <a href="index.html">Home</a>
+      </nav>
+
+
+    </div>
+  </header>
+
+    <header style="background-color: #f5f5f5; padding: 10px 0;">
+      <div class="container nav" role="navigation" aria-label="Primary"
+        style="display: flex; justify-content: center; align-items: center; height: 80px;">
+        <div class="brand" style="text-align: center;">
+          <span style="font-size: 24px; font-weight: bold; color: #333;">
+            Live Dashboard: Sensors, Satellite Overlays, and Forecasts
+          </span>
+        </div>
+      </div>
+    </header>
+
+
+  <main class="container py-4">
+    
+   
+    <section class="row g-4">
+
+      <aside class="col-12 col-lg-3">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6 class="mb-3">Filters</h6>
+
+            <div class="mb-3">
+              <label for="stateSelect" class="form-label">State</label>
+              <select id="stateSelect" class="form-select" aria-label="Select State">
+                <option value="">All States</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="districtSelect" class="form-label">District</label>
+              <select id="districtSelect" class="form-select" aria-label="Select District">
+                <option value="">All Districts</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="riverSelect" class="form-label">River</label>
+              <select id="riverSelect" class="form-select" aria-label="Select River">
+                <option value="">All Rivers</option>
+              </select>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button id="applyFiltersBtn" class="btn btn-primary w-100" type="button">
+                Apply Filters
+              </button>
+              <button id="resetFiltersBtn" class="btn btn-outline-secondary w-100" type="button"
+                aria-label="Reset Filters">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+          <div class="card-body">
+            <h6 class="mb-3">View Modes</h6>
+            <div class="btn-group w-100" role="group" aria-label="View mode toggle">
+              <button type="button" class="btn btn-outline-primary active" id="viewSensorBtn" aria-pressed="true">
+                Sensor
+              </button>
+              <button type="button" class="btn btn-outline-primary" id="viewSatelliteBtn">
+                Satellite
+              </button>
+              <button type="button" class="btn btn-outline-primary" id="viewForecastBtn">
+                Forecast
+              </button>
+            </div>
+            <small class="text-muted d-block mt-2">Switch layers: sensor markers, satellite base, and forecast
+              overlays.</small>
+          </div>
+        </div>
+      </aside>
+
+
+      <section class="col-12 col-lg-6 position-relative">
+        <div class="position-relative">
+          <div id="map" role="region" aria-label="Interactive flood monitoring map"></div>
+
+          <div class="map-toolbar">
+            <div class="legend shadow-sm">
+              <div class="fw-semibold mb-1">Legend</div>
+              <div class="small">
+                <div>• Blue marker: IoT Sensor</div>
+                <div>• Red circle: High-risk forecast</div>
+                <div>• Blue overlay: Flooded zone (satellite/image)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <aside class="col-12 col-lg-3">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-start justify-content-between">
+              <div>
+                <h6 class="mb-1">Live Readings</h6>
+                <small id="readingContext" class="text-muted">Aggregated (visible sensors)</small>
+              </div>
+              <span id="riskBadge" class="badge badge-risk text-bg-secondary">Risk: Unknown</span>
+            </div>
+
+            <hr />
+
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="text-muted small">Water Level</div>
+                <div class="reading-value" id="waterLevelValue">-</div>
+                <div class="small text-muted">meters</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Rainfall</div>
+                <div class="reading-value" id="rainfallValue">-</div>
+                <div class="small text-muted">mm (1h)</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Temperature</div>
+                <div class="reading-value" id="temperatureValue">-</div>
+                <div class="small text-muted">°C</div>
+              </div>
+              <div class="col-6">
+                <div class="text-muted small">Flood Probability</div>
+                <div class="reading-value" id="probabilityValue">-</div>
+                <div class="small text-muted">0–100%</div>
+              </div>
+            </div>
+
+            <hr />
+            <small class="text-muted">Tip: Click a sensor marker to view its readings and update the charts.</small>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+
+    <section class="row g-4 mt-1">
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6 class="mb-2">Water Level (Last 24h)</h6>
+            <canvas id="waterLevelChart" aria-label="Water level over last 24 hours" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-6">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h6 class="mb-2">Rainfall (Last 24h)</h6>
+            <canvas id="rainfallChart" aria-label="Rainfall over last 24 hours" role="img"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-4">
+      <p class="footer-note">
+        Data shown is demo/simulated for illustration. Base maps © OpenStreetMap contributors and Esri WorldImagery.
+        This dashboard is a conceptual demo for “IoT and Image Processing Based Flood Prediction and Monitoring System
+        for India.”
+      </p>
+    </section>
+  </main>
+
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"
+    integrity="sha384-A1y3EoBwxwL7xLgjCq0sgoVUeXI1Uokj1i0GNb9u4f9lfgNjci7b1G9d+Qw8y5kA"
+    crossorigin="anonymous"></script>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+  <script>
+    // --------------------------
+    // Demo Sensor Data (India)
+    // --------------------------
+    const sensors = [
+      {
+        id: "SEN-GANGA-01",
+        name: "Ganga @ Varanasi",
+        state: "Uttar Pradesh",
+        district: "Varanasi",
+        river: "Ganga",
+        lat: 25.3176,
+        lng: 82.9739,
+        current: { waterLevel: 6.2, rainfall: 18, temperature: 30, probability: 62 },
+        series: genTimeSeries(24, { wlBase: 5.4, wlVar: 1.2, rfMax: 22 }),
+      },
+      {
+        id: "SEN-BRAH-02",
+        name: "Brahmaputra @ Guwahati",
+        state: "Assam",
+        district: "Kamrup Metropolitan",
+        river: "Brahmaputra",
+        lat: 26.1445,
+        lng: 91.7362,
+        current: { waterLevel: 7.8, rainfall: 25, temperature: 28, probability: 78 },
+        series: genTimeSeries(24, { wlBase: 6.8, wlVar: 1.5, rfMax: 28 }),
+      },
+      {
+        id: "SEN-KOSI-03",
+        name: "Kosi @ Supaul",
+        state: "Bihar",
+        district: "Supaul",
+        river: "Kosi",
+        lat: 26.1167,
+        lng: 86.6,
+        current: { waterLevel: 5.1, rainfall: 5, temperature: 29, probability: 28 },
+        series: genTimeSeries(24, { wlBase: 4.7, wlVar: 0.7, rfMax: 10 }),
+      },
+      {
+        id: "SEN-NARM-04",
+        name: "Narmada @ Bharuch",
+        state: "Gujarat",
+        district: "Bharuch",
+        river: "Narmada",
+        lat: 21.7051,
+        lng: 72.9959,
+        current: { waterLevel: 3.9, rainfall: 2, temperature: 31, probability: 15 },
+        series: genTimeSeries(24, { wlBase: 3.5, wlVar: 0.6, rfMax: 6 }),
+      },
+      {
+        id: "SEN-MAH-05",
+        name: "Mahanadi @ Cuttack",
+        state: "Odisha",
+        district: "Cuttack",
+        river: "Mahanadi",
+        lat: 20.4625,
+        lng: 85.8828,
+        current: { waterLevel: 6.6, rainfall: 14, temperature: 30, probability: 55 },
+        series: genTimeSeries(24, { wlBase: 6.0, wlVar: 0.9, rfMax: 18 }),
+      },
+    ];
+
+    // Predefined bounds for quick pan on filter
+    const boundsByState = {
+      "Uttar Pradesh": [[23.8, 80.0], [28.6, 84.5]],
+      Assam: [[24.0, 89.5], [27.5, 95.5]],
+      Bihar: [[24.2, 83.0], [27.7, 88.5]],
+      Gujarat: [[20.0, 68.0], [24.7, 74.0]],
+      Odisha: [[18.5, 81.5], [22.5, 87.5]],
+    };
+
+    // --------------------------
+    // UI Elements
+    // --------------------------
+    const stateSelect = document.getElementById("stateSelect");
+    const districtSelect = document.getElementById("districtSelect");
+    const riverSelect = document.getElementById("riverSelect");
+    const applyFiltersBtn = document.getElementById("applyFiltersBtn");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+
+    const viewSensorBtn = document.getElementById("viewSensorBtn");
+    const viewSatelliteBtn = document.getElementById("viewSatelliteBtn");
+    const viewForecastBtn = document.getElementById("viewForecastBtn");
+
+    const readingContext = document.getElementById("readingContext");
+    const riskBadge = document.getElementById("riskBadge");
+    const waterLevelValue = document.getElementById("waterLevelValue");
+    const rainfallValue = document.getElementById("rainfallValue");
+    const temperatureValue = document.getElementById("temperatureValue");
+    const probabilityValue = document.getElementById("probabilityValue");
+
+    // Populate filter options
+    initFilters();
+
+    // --------------------------
+    // Map Setup (Leaflet)
+    // --------------------------
+    const map = L.map("map", {
+      center: [23.5, 80.5],
+      zoom: 5,
+      worldCopyJump: true,
+    });
+
+    // Base layers
+    const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19,
+    });
+
+    const esriSat = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution:
+          "Tiles &copy; Esri — Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
+        maxZoom: 19,
+      }
+    );
+
+    osm.addTo(map);
+
+    // Sensor markers layer
+    const sensorsLayer = L.layerGroup().addTo(map);
+
+    // Forecast "high-risk" circles layer
+    const forecastLayer = L.layerGroup();
+
+    // Flood overlay (example rectangle representing satellite-detected flood zone)
+    const floodOverlay = L.layerGroup();
+    const floodRect = L.rectangle(
+      [
+        [25.05, 82.65],
+        [25.55, 83.25],
+      ],
+      { color: "#1d4ed8", weight: 1, fillOpacity: 0.2 }
+    );
+    floodRect.addTo(floodOverlay);
+
+    // Draw initial markers
+    let currentFiltered = [...sensors];
+    const markerIndex = new Map(); // marker -> sensorId
+    drawSensorMarkers(currentFiltered);
+
+    // Build forecast circles for high-risk sensors
+    updateForecastLayer();
+
+    // --------------------------
+    // Charts (Chart.js)
+    // --------------------------
+    const labels24h = Array.from({ length: 24 }, (_, i) => {
+      const d = new Date();
+      d.setHours(d.getHours() - (23 - i));
+      return `${String(d.getHours()).padStart(2, "0")}:00`;
+    });
+
+    const wlCtx = document.getElementById("waterLevelChart").getContext("2d");
+    const rfCtx = document.getElementById("rainfallChart").getContext("2d");
+
+    const waterLevelChart = new Chart(wlCtx, {
+      type: "line",
+      data: {
+        labels: labels24h,
+        datasets: [
+          {
+            label: "Water Level (m)",
+            data: averageSeries(currentFiltered, "waterLevel"),
+            borderColor: "rgba(13,110,253,1)",
+            backgroundColor: "rgba(13,110,253,0.15)",
+            tension: 0.25,
+            pointRadius: 2,
+            borderWidth: 2,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        aspectRatio: 2,
+        scales: {
+          y: { beginAtZero: false },
+        },
+        plugins: { legend: { display: true } },
+      },
+    });
+
+    const rainfallChart = new Chart(rfCtx, {
+      type: "bar",
+      data: {
+        labels: labels24h,
+        datasets: [
+          {
+            label: "Rainfall (mm)",
+            data: averageSeries(currentFiltered, "rainfall"),
+            backgroundColor: "rgba(16,185,129,0.5)",
+            borderColor: "rgba(16,185,129,1)",
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        aspectRatio: 2,
+        scales: {
+          y: { beginAtZero: true },
+        },
+        plugins: { legend: { display: true } },
+      },
+    });
+
+    // Initialize live panel with aggregated stats
+    updateLivePanelAggregate();
+
+    // --------------------------
+    // Event Handlers
+    // --------------------------
+    applyFiltersBtn.addEventListener("click", () => {
+      const state = stateSelect.value;
+      const district = districtSelect.value;
+      const river = riverSelect.value;
+
+      currentFiltered = sensors.filter((s) => {
+        return (
+          (state ? s.state === state : true) &&
+          (district ? s.district === district : true) &&
+          (river ? s.river === river : true)
+        );
+      });
+
+      drawSensorMarkers(currentFiltered);
+      updateForecastLayer();
+      fitMapToFiltered(currentFiltered, state);
+      updateChartsAggregate();
+      updateLivePanelAggregate();
+    });
+
+    resetFiltersBtn.addEventListener("click", () => {
+      stateSelect.value = "";
+      refreshDistrictOptions();
+      riverSelect.value = "";
+      currentFiltered = [...sensors];
+      drawSensorMarkers(currentFiltered);
+      updateForecastLayer();
+      map.setView([23.5, 80.5], 5);
+      updateChartsAggregate();
+      updateLivePanelAggregate();
+    });
+
+    // Cascading district filter
+    stateSelect.addEventListener("change", () => {
+      refreshDistrictOptions();
+    });
+
+    // View mode toggles
+    viewSensorBtn.addEventListener("click", () => {
+      setActiveViewButton(viewSensorBtn);
+      // Sensor view: OSM + sensor markers only
+      map.addLayer(osm);
+      map.removeLayer(esriSat);
+      if (!map.hasLayer(sensorsLayer)) map.addLayer(sensorsLayer);
+      if (map.hasLayer(floodOverlay)) map.removeLayer(floodOverlay);
+      if (map.hasLayer(forecastLayer)) map.removeLayer(forecastLayer);
+    });
+
+    viewSatelliteBtn.addEventListener("click", () => {
+      setActiveViewButton(viewSatelliteBtn);
+      // Satellite: Esri imagery + flood overlay
+      map.addLayer(esriSat);
+      map.removeLayer(osm);
+      if (!map.hasLayer(floodOverlay)) map.addLayer(floodOverlay);
+      if (!map.hasLayer(sensorsLayer)) map.addLayer(sensorsLayer); // show sensors atop satellite
+      if (map.hasLayer(forecastLayer)) map.removeLayer(forecastLayer);
+    });
+
+    viewForecastBtn.addEventListener("click", () => {
+      setActiveViewButton(viewForecastBtn);
+      // Forecast: OSM + forecast circles + sensors
+      map.addLayer(osm);
+      map.removeLayer(esriSat);
+      if (!map.hasLayer(forecastLayer)) map.addLayer(forecastLayer);
+      if (!map.hasLayer(sensorsLayer)) map.addLayer(sensorsLayer);
+      if (map.hasLayer(floodOverlay)) map.removeLayer(floodOverlay);
+    });
+
+    // --------------------------
+    // Functions
+    // --------------------------
+    function genTimeSeries(hours, { wlBase = 5, wlVar = 1, rfMax = 20 }) {
+      // Generates 24 hourly samples for water level and rainfall
+      const wl = [];
+      const rf = [];
+      for (let i = 0; i < hours; i++) {
+        const wlVal =
+          wlBase +
+          (Math.sin((i / 24) * Math.PI * 2) * wlVar + rnd(-0.3, 0.3));
+        wl.push(Number(wlVal.toFixed(2)));
+        const rfVal = Math.max(0, rnd(0, rfMax) - rnd(0, rfMax * 0.5));
+        rf.push(Number(rfVal.toFixed(1)));
+      }
+      return { waterLevel: wl, rainfall: rf };
+    }
+
+    function rnd(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function initFilters() {
+      const states = [...new Set(sensors.map((s) => s.state))].sort();
+      const rivers = [...new Set(sensors.map((s) => s.river))].sort();
+
+      for (const st of states) {
+        const opt = document.createElement("option");
+        opt.value = opt.textContent = st;
+        stateSelect.appendChild(opt);
+      }
+
+      for (const rv of rivers) {
+        const opt = document.createElement("option");
+        opt.value = opt.textContent = rv;
+        riverSelect.appendChild(opt);
+      }
+
+      refreshDistrictOptions();
+    }
+
+    function refreshDistrictOptions() {
+      const state = stateSelect.value;
+      districtSelect.innerHTML = "";
+      const def = document.createElement("option");
+      def.value = "";
+      def.textContent = "All Districts";
+      districtSelect.appendChild(def);
+
+      let districts = [];
+      if (state) {
+        districts = [
+          ...new Set(
+            sensors.filter((s) => s.state === state).map((s) => s.district)
+          ),
+        ].sort();
+      } else {
+        districts = [...new Set(sensors.map((s) => s.district))].sort();
+      }
+
+      for (const d of districts) {
+        const opt = document.createElement("option");
+        opt.value = opt.textContent = d;
+        districtSelect.appendChild(opt);
+      }
+    }
+
+    function drawSensorMarkers(list) {
+      sensorsLayer.clearLayers();
+      markerIndex.clear();
+
+      list.forEach((s) => {
+        const marker = L.marker([s.lat, s.lng], { title: s.name });
+        marker.bindPopup(`
+            <div>
+              <div class="fw-semibold">${s.name}</div>
+              <div class="small text-muted">${s.river} • ${s.district}, ${s.state}</div>
+              <hr class="my-2"/>
+              <div class="small">
+                <div><strong>Water Level:</strong> ${s.current.waterLevel} m</div>
+                <div><strong>Rainfall:</strong> ${s.current.rainfall} mm (1h)</div>
+                <div><strong>Temperature:</strong> ${s.current.temperature} °C</div>
+                <div><strong>Flood Probability:</strong> ${s.current.probability}%</div>
+              </div>
+              <button class="btn btn-sm btn-primary mt-2" data-sensor="${s.id}">
+                Focus Charts
+              </button>
+            </div>
+          `);
+        marker.on("popupopen", (e) => {
+          const btn = e.popup._contentNode.querySelector("button[data-sensor]");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              focusOnSensor(s.id);
+            });
+          }
+        });
+
+        marker.addTo(sensorsLayer);
+        markerIndex.set(marker, s.id);
+      });
+    }
+
+    function setActiveViewButton(activeBtn) {
+      [viewSensorBtn, viewSatelliteBtn, viewForecastBtn].forEach((btn) => {
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+      });
+      activeBtn.classList.add("active");
+      activeBtn.setAttribute("aria-pressed", "true");
+    }
+
+    function fitMapToFiltered(list, state) {
+      if (list.length === 0) return;
+      const group = L.featureGroup(
+        list.map((s) => L.marker([s.lat, s.lng]))
+      );
+      map.fitBounds(group.getBounds().pad(0.2));
+
+      if (!state && list.length === sensors.length) {
+        // global default
+        map.setView([23.5, 80.5], 5);
+      } else if (state && boundsByState[state]) {
+        map.fitBounds(boundsByState[state], { padding: [30, 30] });
+      }
+    }
+
+    function updateForecastLayer() {
+      forecastLayer.clearLayers();
+      // Create circles for sensors with probability >= 60
+      currentFiltered.forEach((s) => {
+        if (s.current.probability >= 60) {
+          L.circle([s.lat, s.lng], {
+            radius: 20000, // ~20km
+            color: "#dc2626",
+            weight: 1,
+            fillColor: "#dc2626",
+            fillOpacity: 0.25,
+          }).addTo(forecastLayer);
+        }
+      });
+    }
+
+    function updateLivePanelAggregate() {
+      if (currentFiltered.length === 0) {
+        setLivePanel("-", "-", "-", "-", "Unknown");
+        setRiskBadge("Unknown");
+        readingContext.textContent = "No sensors match filters";
+        return;
+      }
+
+      const avgWL =
+        avg(currentFiltered.map((s) => s.current.waterLevel)).toFixed(2);
+      const avgRF =
+        avg(currentFiltered.map((s) => s.current.rainfall)).toFixed(1);
+      const avgTemp =
+        avg(currentFiltered.map((s) => s.current.temperature)).toFixed(1);
+      const avgProb = Math.round(
+        avg(currentFiltered.map((s) => s.current.probability))
+      );
+
+      const risk = riskLevel(avgProb);
+      setLivePanel(avgWL, avgRF, avgTemp, `${avgProb}%`, risk);
+      setRiskBadge(risk);
+      readingContext.textContent = "Aggregated (visible sensors)";
+    }
+
+    function setLivePanel(wl, rf, temp, prob, risk) {
+      waterLevelValue.textContent = wl;
+      rainfallValue.textContent = rf;
+      temperatureValue.textContent = temp;
+      probabilityValue.textContent = prob;
+    }
+
+    function setRiskBadge(risk) {
+      riskBadge.textContent = `Risk: ${risk}`;
+      riskBadge.className = "badge badge-risk";
+      if (risk === "Low") {
+        riskBadge.classList.add("text-bg-success");
+      } else if (risk === "Moderate") {
+        riskBadge.classList.add("text-bg-warning");
+      } else if (risk === "High") {
+        riskBadge.classList.add("text-bg-danger");
+      } else if (risk === "Severe") {
+        riskBadge.classList.add("text-bg-danger");
+        riskBadge.style.boxShadow = "0 0 0 0.2rem rgba(220,38,38,0.15)";
+      } else {
+        riskBadge.classList.add("text-bg-secondary");
+      }
+    }
+
+    function riskLevel(prob) {
+      if (prob === "Unknown" || isNaN(prob)) return "Unknown";
+      if (prob < 30) return "Low";
+      if (prob < 60) return "Moderate";
+      if (prob < 80) return "High";
+      return "Severe";
+    }
+
+    function avg(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((s, v) => s + v, 0) / arr.length;
+    }
+
+    function averageSeries(list, key) {
+      if (list.length === 0) return Array(24).fill(0);
+      const sum = Array(24).fill(0);
+      list.forEach((s) => {
+        const arr = s.series[key];
+        arr.forEach((v, i) => (sum[i] += v));
+      });
+      return sum.map((v) => Number((v / list.length).toFixed(2)));
+    }
+
+    function focusOnSensor(sensorId) {
+      const s = sensors.find((x) => x.id === sensorId);
+      if (!s) return;
+
+      // Update live panel
+      setLivePanel(
+        s.current.waterLevel.toFixed(2),
+        s.current.rainfall.toFixed(1),
+        s.current.temperature.toFixed(1),
+        `${s.current.probability}%`,
+        riskLevel(s.current.probability)
+      );
+      setRiskBadge(riskLevel(s.current.probability));
+      readingContext.textContent = `${s.name} • ${s.river} — ${s.district}, ${s.state}`;
+
+      // Update charts
+      waterLevelChart.data.datasets[0].data = s.series.waterLevel;
+      waterLevelChart.update();
+      rainfallChart.data.datasets[0].data = s.series.rainfall;
+      rainfallChart.update();
+
+      // Pan/zoom to sensor
+      map.setView([s.lat, s.lng], 9, { animate: true });
+    }
+
+    function updateChartsAggregate() {
+      waterLevelChart.data.datasets[0].data = averageSeries(
+        currentFiltered,
+        "waterLevel"
+      );
+      waterLevelChart.update();
+      rainfallChart.data.datasets[0].data = averageSeries(
+        currentFiltered,
+        "rainfall"
+      );
+      rainfallChart.update();
+    }
+  </script>
+</body>
+
+</html>
